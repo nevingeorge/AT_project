@@ -6,3 +6,7 @@
 | 2026-10-20 12:00 | Filled in `SPEC_UPDATES.md` with the decisions from the spec review: connection caps (250 adult, 150 under 18), group, video, sign-up, and v1 build choices. | Records Nevin's answers to the spec review questions so the build follows them. |
 | 2026-10-20 12:00 | Removed `.DS_Store` from the repo. | macOS metadata file, already gitignored. |
 | 2026-10-20 12:10 | Updated CLAUDE.md: connection caps and the now-answered open questions point to `SPEC_UPDATES.md`. | CLAUDE.md still said 150 and "open questions". |
+| 2026-10-20 13:57 | Stage 1 of the app: Expo (SDK 58) project with email one-time-code sign-in, profile setup and editing, and connection requests (add by username, accept, decline, remove). | First testable slice, as agreed in the stage 1 plan. |
+| 2026-10-20 13:57 | Supabase schema (`supabase/migrations/`): profiles, connections, row-level security, and functions that enforce the 250 / 150 caps, including when two accepts race. | Caps and privacy are enforced by the database so a modified app can't bypass them. |
+| 2026-10-20 13:57 | Database tests (`tests/db/`) running the migrations in an in-memory Postgres: caps, request rules, profile privacy, and what clients may not do. | The cap and privacy rules are the parts most likely to break silently. |
+| 2026-10-20 13:57 | README setup guide; CLAUDE.md repo map; SPEC_UPDATES.md: email-only sign-up for now, Supabase, add-by-username, under-18 flag set by an admin. | Record the stage 1 decisions. |

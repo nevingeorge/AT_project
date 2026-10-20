@@ -13,7 +13,7 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Group membership | Every member of a group must be connected to every other member. This intentionally limits group size and how many groups a person can join. Groups are capped at 30 people (from the spec). |
 | Hiding content | Both rules apply: a post is not shown again once viewed, and messages older than one month are hidden behind "view older messages". |
 | Short videos | Allowed. They are only sent to your own connections or groups, never broadcast. The length cap exists for storage and cost, not addiction. v1 cap: 60 seconds, encoded at 720p, max 25 MB per video. At roughly 3 Mbps, 60 seconds is about 22 MB. Revisit once real storage and bandwidth costs are known. |
-| Sign-up | Phone number or email. |
+| Sign-up | Phone number or email. Stage 1 is email only (one-time code, no password); phone numbers may come later. |
 | App name | Undecided. "ceramic ai" on the home screen sketch is only the paper's letterhead and has nothing to do with the product. |
 
 ### Build approach
@@ -26,3 +26,13 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | v1 scope | Accounts, connections with the caps above, groups, text and image posts with prompts, 1:1 and group chat, the single-page home screen, and the About page. Voice memos, video, drawings, polls, shared docs, calendars, and canvases come later. |
 | Encryption | v1 uses standard encryption (in transit and at rest). True end-to-end encryption is required for the final product. |
 | Info pages | Live inside the app for now; a public website may come later. Nevin writes all page text. Unfinished pages are shown as clearly marked placeholders, and none of the text is AI-written. |
+
+### Stage 1 build choices
+
+| Topic | Decision |
+| --- | --- |
+| Backend | Supabase (hosted Postgres plus auth). It's plain Postgres, so it can move to AWS (RDS or Aurora) later if needed. |
+| Finding people | You add someone by typing their exact username. There's no search, browsing or suggestions. |
+| Private profiles | Before a request is accepted, the person receiving it sees the sender's name and username; the sender sees only the username they typed. |
+| Declined requests | Deleted silently; the sender isn't told and can ask again later. Blocking comes later. |
+| Under-18 verification | Not built yet. An admin marks a user as a verified minor in the database, which sets their cap to 150. Nobody else can see that flag. |
