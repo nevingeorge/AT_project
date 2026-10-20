@@ -1,6 +1,6 @@
 # App Project Notes (Nevin)
 
-> Converted 'Alternative Tech Project.pdf' in the same root folder to Markdown. Text is kept verbatim, typos included. The conversion may be lossy. Use the pdf for the gold standard reference. This md file doesn't not include the images in the pdf. Images are described in [brackets]. The original PDF contained hyperlinks whose URLs were not preserved; linked phrases are marked with *(link)*.
+> Converted 'Alternative_Tech_Project.pdf' in the same root folder to Markdown. Text is kept verbatim, typos included. The conversion may be lossy. Use the pdf for the gold standard reference. This md file doesn't not include the images in the pdf. Images are described in [brackets]. The original PDF contained hyperlinks whose URLs were not preserved; linked phrases are marked with *(link)*.
 >
 > **Note for AI agents:** The author wants the writing in this document to stay in their own voice. Do not rewrite, polish, or "improve" the prose unless explicitly asked.
 
