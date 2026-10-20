@@ -13,3 +13,4 @@
 | 2026-10-20 14:22 | Invite people from contacts: "Send invite" opens the phone's share sheet with your add-me link, "Show QR code" shows the same link for in-person adds, and opening the link asks before sending a request. | Nevin chose invite links over contact matching; nothing from the address book is uploaded. |
 | 2026-10-20 14:54 | README: set up custom SMTP before editing email templates, with Resend settings. | Supabase locks templates until custom SMTP is on. |
 | 2026-10-20 15:15 | README: run the app in the iPhone simulator instead of Expo Go on a phone. | The App Store Expo Go doesn't support SDK 58. |
+| 2026-10-20 16:14 | Added `.nvmrc` (Node 24) and a README note on supported Node versions. | Node 25 broke `expo start` on Nevin's Mac. |
