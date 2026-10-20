@@ -7,7 +7,7 @@ Guide for agents working in this repo. Read this first.
 A non-addictive social app for close friends and family: an "Alternative Tech" replacement for Instagram, Facebook and Snapchat (not for iMessage or WhatsApp). The app's name is still undecided.
 
 Core rules from the spec:
-- At most 150 connections per user. Groups of up to 30 (defaults: close friends, family).
+- At most 250 connections per adult, 150 per verified under-18 user (see `SPEC_UPDATES.md`). Groups of up to 30 (defaults: close friends, family).
 - Profiles are private only.
 - No algorithm, feed, infinite scroll, streaks, likes-chasing or ads. A post you've seen isn't shown again; once everything is seen, show "Nothing else to see here!".
 - One home screen: create a post at the top, then new 1:1 messages, new group messages, add connection/group, older messages, and About.
@@ -21,7 +21,7 @@ Core rules from the spec:
 - `Alternative_Tech_Project.pdf` is the gold-standard spec. It gets updated, so re-read it when unsure.
 - `project_overview.md` is a lossy Markdown copy of the PDF (no images or link URLs). Use it when that's easier, but check the PDF for anything that depends on images or links.
 - The info pages (About, Societal issues, Statistics) and the spec's prose must stay in Nevin's own voice. Don't rewrite, polish or AI-write that text unless asked.
-- Platform, v1 scope and how strict end-to-end encryption must be are still open questions (see the spec review doc: https://claude.ai/code/artifact/45b5d1dd-ba8c-42e7-beeb-dec8b3d0a1b5). Ask before assuming an answer.
+- `SPEC_UPDATES.md` records decisions made after the PDF (platform, v1 scope, encryption, caps and more). It overrides the PDF until the PDF is updated.
 
 ## What's in the repo
 
@@ -31,6 +31,7 @@ There is no app code yet.
 |---|---|
 | `Alternative_Tech_Project.pdf` | The spec (source of truth) |
 | `project_overview.md` | Markdown copy of the spec |
+| `SPEC_UPDATES.md` | Decisions that override the spec |
 | `CHANGES.md` | Change log; update it after every set of changes (see below) |
 | `README.md` | Placeholder |
 | `Signal/` | Local-only reference code, gitignored (see below) |
