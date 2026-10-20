@@ -29,7 +29,7 @@ npm install
 npx expo start
 ```
 
-Scan the QR code with the Expo Go app on your phone.
+Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platform installed). The App Store version of Expo Go lags behind the latest SDK, so it can't run this project on a real phone; that needs a development build, and TestFlight for friends.
 
 ### Mark someone as a verified under-18 user
 
