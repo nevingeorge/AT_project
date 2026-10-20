@@ -1,0 +1,38 @@
+import { useState } from 'react';
+import { ProfileForm } from '../../components/ProfileForm';
+import { Body, Button, Screen } from '../../components/ui';
+import { useSession } from '../../lib/session';
+import { supabase } from '../../lib/supabase';
+
+export default function ProfileScreen() {
+  const { profile, session, refreshProfile } = useSession();
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Screen>
+      <Body muted>Signed in as {session!.user.email}. Only your connections can see your profile.</Body>
+      <ProfileForm
+        initial={profile!}
+        submitLabel={saved ? 'Saved!' : 'Save'}
+        onSubmit={async (values) => {
+          const { error } = await supabase.from('profiles').update(values).eq('id', profile!.id);
+          if (!error) {
+            await refreshProfile();
+            setSaved(true);
+          }
+          return error;
+        }}
+      />
+      <Button
+        title="Sign out"
+        variant="secondary"
+        busy={busy}
+        onPress={async () => {
+          setBusy(true);
+          await supabase.auth.signOut();
+        }}
+      />
+    </Screen>
+  );
+}
