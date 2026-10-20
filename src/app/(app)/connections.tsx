@@ -1,8 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Share, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 import { Body, Button, Card, ErrorText, Field, Screen, Title } from '../../components/ui';
 import { friendlyError } from '../../lib/errors';
+import { addMeLink } from '../../lib/invite';
+import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 
 type Connection = {
@@ -14,6 +17,8 @@ type Connection = {
 };
 
 export default function Connections() {
+  const { profile } = useSession();
+  const [showQr, setShowQr] = useState(false);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [limit, setLimit] = useState<{ used: number; cap: number } | null>(null);
   const [username, setUsername] = useState('');
@@ -94,6 +99,27 @@ export default function Connections() {
         />
         <Button title="Send request" onPress={sendRequest} busy={busy} disabled={!username.trim()} />
       </Card>
+      <Card>
+        <Body>Invite someone from your contacts. Nothing from your contacts is uploaded.</Body>
+        <Row>
+          <Button
+            title="Send invite"
+            onPress={() =>
+              Share.share({
+                message: `Add me on AT Project! Open this link: ${addMeLink(profile!.username)} (or add my username: ${profile!.username})`,
+              })
+            }
+          />
+          <Button title={showQr ? 'Hide QR code' : 'Show QR code'} variant="secondary" onPress={() => setShowQr(!showQr)} />
+        </Row>
+        {showQr && (
+          <View style={{ alignItems: 'center', padding: 8 }}>
+            <QRCode value={addMeLink(profile!.username)} size={200} />
+            <Body muted>Ask them to scan this with their phone camera.</Body>
+          </View>
+        )}
+      </Card>
+
       <ErrorText>{error}</ErrorText>
       {notice ? <Body>{notice}</Body> : null}
 

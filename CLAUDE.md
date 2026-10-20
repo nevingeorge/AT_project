@@ -25,7 +25,7 @@ Core rules from the spec:
 
 ## What's in the repo
 
-Stage 1 of the app is built: email sign-in, profiles, and connection requests with the caps. Posts, groups, chat and the real home screen come next.
+Stage 1 of the app is built: email sign-in, profiles, and connection requests with the caps (by username, invite link or QR code). Posts, groups, chat and the real home screen come next.
 
 | Path | What it is |
 |---|---|
@@ -35,7 +35,7 @@ Stage 1 of the app is built: email sign-in, profiles, and connection requests wi
 | `CHANGES.md` | Change log; update it after every set of changes (see below) |
 | `README.md` | How to set up Supabase and run the app and checks |
 | `src/app/` | Expo Router screens. Every file is a route; `_layout.tsx` files are navigators. `(app)/` holds the signed-in screens. |
-| `src/lib/` | Supabase client (`supabase.ts`), session and own-profile state (`session.tsx`), error-code messages (`errors.ts`) |
+| `src/lib/` | Supabase client (`supabase.ts`), session and own-profile state (`session.tsx`), error-code messages (`errors.ts`), add-me links (`invite.ts`) |
 | `src/components/` | Shared UI (`ui.tsx`) and the profile form |
 | `src/theme.ts` | Colors, corner radius and spacing for the retro theme |
 | `supabase/migrations/` | Database schema, row-level security and functions. Apply in name order. |

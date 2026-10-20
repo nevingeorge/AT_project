@@ -13,6 +13,7 @@ export default function AppLayout() {
       <Stack.Screen name="index" options={{ title: 'Home' }} />
       <Stack.Screen name="connections" options={{ title: 'Connections' }} />
       <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
+      <Stack.Screen name="add/[username]" options={{ title: 'Add connection' }} />
     </Stack>
   );
 }

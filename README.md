@@ -8,7 +8,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 
 - Sign up and sign in with email and a one-time code (no passwords, no phone numbers yet).
 - Create and edit a private profile: name, username, short bio.
-- Add people by their exact username, accept or decline requests, remove connections.
+- Add people by their exact username, an invite link sent through the share sheet, or a QR code. Accept or decline requests, remove connections.
 - Connection caps: 250 for adults, 150 for verified under-18 users, enforced by the database.
 
 ## Run it

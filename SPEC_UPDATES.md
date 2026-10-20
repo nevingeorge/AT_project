@@ -32,7 +32,8 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Topic | Decision |
 | --- | --- |
 | Backend | Supabase (hosted Postgres plus auth). It's plain Postgres, so it can move to AWS (RDS or Aurora) later if needed. |
-| Finding people | You add someone by typing their exact username. There's no search, browsing or suggestions. |
+| Finding people | You add someone by typing their exact username, or through their invite link or QR code. There's no search, browsing or suggestions. |
+| Adding from contacts | Invite links, not contact matching. You pick a contact through the phone's share sheet (Messages, Mail and so on) and send them your add-me link; the app never reads or uploads your address book. Opening a link asks before sending a request. Contact matching may come later as opt-in. |
 | Private profiles | Before a request is accepted, the person receiving it sees the sender's name and username; the sender sees only the username they typed. |
 | Declined requests | Deleted silently; the sender isn't told and can ask again later. Blocking comes later. |
 | Under-18 verification | Not built yet. An admin marks a user as a verified minor in the database, which sets their cap to 150. Nobody else can see that flag. |
