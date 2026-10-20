@@ -1,0 +1,28 @@
+# Spec updates
+
+Decisions made after the spec PDF was written. Where an entry here conflicts with the PDF or `project_overview.md`, this file wins until the PDF is updated.
+
+## 2026-10-20
+
+### Product rules
+
+| Topic | Decision |
+| --- | --- |
+| Connection cap | 250 for adults (was 150 in the spec). 150 for under-18 users. The cap counts all connections, in groups or not. |
+| Under-18 status | Age must be verified, not just self-reported. |
+| Group membership | Every member of a group must be connected to every other member. This intentionally limits group size and how many groups a person can join. Groups are capped at 30 people (from the spec). |
+| Hiding content | Both rules apply: a post is not shown again once viewed, and messages older than one month are hidden behind "view older messages". |
+| Short videos | Allowed. They are only sent to your own connections or groups, never broadcast. The length cap exists for storage and cost, not addiction. v1 cap: 60 seconds, encoded at 720p, max 25 MB per video. At roughly 3 Mbps, 60 seconds is about 22 MB. Revisit once real storage and bandwidth costs are known. |
+| Sign-up | Phone number or email. |
+| App name | Undecided. "ceramic ai" on the home screen sketch is only the paper's letterhead and has nothing to do with the product. |
+
+### Build approach
+
+| Topic | Decision |
+| --- | --- |
+| Platform | React Native with Expo: one codebase for iOS and Android. |
+| Code quality | Minimal, clean, production-grade code, built with future scale in mind. |
+| Delivery | Build in simple stages and test each one with friends. |
+| v1 scope | Accounts, connections with the caps above, groups, text and image posts with prompts, 1:1 and group chat, the single-page home screen, and the About page. Voice memos, video, drawings, polls, shared docs, calendars, and canvases come later. |
+| Encryption | v1 uses standard encryption (in transit and at rest). True end-to-end encryption is required for the final product. |
+| Info pages | Live inside the app for now; a public website may come later. Nevin writes all page text. Unfinished pages are shown as clearly marked placeholders, and none of the text is AI-written. |
