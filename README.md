@@ -17,8 +17,8 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, run each file in `supabase/migrations/` in name order.
-3. In **Authentication > Email Templates**, edit both **Confirm signup** and **Magic Link** so the email shows the code instead of (or as well as) a link, e.g. `Your code is {{ .Token }}`.
-4. Before friends start testing, set up custom SMTP in **Authentication > Emails** (for example with Resend). Supabase's built-in sender only allows a few emails an hour.
+3. Set up custom SMTP in **Authentication > Emails > SMTP Settings**. Supabase won't let you edit email templates without it, and its built-in sender only allows a few emails an hour. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Until you verify a domain in Resend, use sender `onboarding@resend.dev`, which only delivers to your own Resend account email.
+4. In **Authentication > Email Templates**, edit both **Confirm signup** and **Magic Link** so the email shows the code, e.g. `Your code is {{ .Token }}`.
 
 ### 2. Run the app
 
