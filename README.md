@@ -31,7 +31,16 @@ npm install
 npx expo start
 ```
 
-Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platform installed). The App Store version of Expo Go lags behind the latest SDK, so it can't run this project on a real phone; that needs a development build, and TestFlight for friends.
+Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platform installed). The App Store version of Expo Go lags behind the latest SDK, so it can't run this project.
+
+### On your own iPhone (free, no Apple Developer membership)
+
+1. `brew install cocoapods`, and add your Apple ID in **Xcode > Settings > Accounts**.
+2. Plug the iPhone into the Mac and tap **Trust**. On the phone, turn on **Settings > Privacy & Security > Developer Mode** (it restarts).
+3. Run `npx expo run:ios --device` and pick your iPhone. If it complains about signing, open `ios/*.xcworkspace` in Xcode, select the app target, and under **Signing & Capabilities** pick your Personal Team, then run the command again.
+4. On the phone, trust yourself as a developer in **Settings > General > VPN & Device Management**.
+
+The phone needs to be on the same Wi-Fi as the Mac while `expo start` runs. Apps signed with a free Apple ID stop opening after 7 days; run step 3 again to refresh. Friends will need TestFlight, which needs the paid Apple Developer Program.
 
 ### Mark someone as a verified under-18 user
 

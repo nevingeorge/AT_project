@@ -14,3 +14,4 @@
 | 2026-10-20 14:54 | README: set up custom SMTP before editing email templates, with Resend settings. | Supabase locks templates until custom SMTP is on. |
 | 2026-10-20 15:15 | README: run the app in the iPhone simulator instead of Expo Go on a phone. | The App Store Expo Go doesn't support SDK 58. |
 | 2026-10-20 16:14 | Added `.nvmrc` (Node 26) and a README note on supported Node versions. | Node 25 broke `expo start` on Nevin's Mac. |
+| 2026-10-20 16:26 | Set the iOS bundle ID and Android package (`com.nevingeorge.atproject`); README steps to run on your own iPhone with a free Apple ID. | Nevin wants to try it on his phone. |
