@@ -22,7 +22,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 
 ### 2. Run the app
 
-Use Node 22 or 24 (see `.nvmrc`). Expo SDK 58 doesn't support odd-numbered versions like Node 25.
+Use Node 26 (see `.nvmrc`); 22 and 24 also work. Expo SDK 58 doesn't support Node 25, which reached end of life in June 2026.
 
 ```sh
 cp .env.example .env   # then fill in the project URL and publishable key
