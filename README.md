@@ -4,19 +4,21 @@ A non-addictive social app for close friends and family. See `CLAUDE.md` for wha
 
 The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and auth, schema in `supabase/migrations/`).
 
-## Stage 1: what works
+## What works
 
 - Sign up and sign in with email and a one-time code (no passwords, no phone numbers yet).
 - Create and edit a private profile: name, username, short bio.
 - Add people by their exact username, an invite link sent through the share sheet, or a QR code. Accept or decline requests, remove connections.
 - Connection caps: 250 for adults, 150 for verified under-18 users, enforced by the database.
+- The home screen: create a post (answer a prompt or write freely, optionally with a photo), see your connections' posts you haven't seen yet, then "Nothing else to see here!".
+- See and delete your own posts from your profile.
 
 ## Run it
 
 ### 1. Set up Supabase (once)
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run each file in `supabase/migrations/` in name order.
+2. In **SQL Editor**, run each file in `supabase/migrations/` in name order. When a new migration is added, run just that one. It also creates the private `post-images` storage bucket.
 3. Set up custom SMTP in **Authentication > Emails > SMTP Settings**. Supabase won't let you edit email templates without it, and its built-in sender only allows a few emails an hour. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Until you verify a domain in Resend, use sender `onboarding@resend.dev`, which only delivers to your own Resend account email.
 4. In **Authentication > Email Templates**, edit both **Confirm signup** and **Magic Link** so the email shows the code, e.g. `Your code is {{ .Token }}`.
 
@@ -30,6 +32,8 @@ cp .env.example .env   # then fill in the project URL and publishable key
 npm install
 npx expo start
 ```
+
+After pulling changes that add native packages (stage 2 added the photo picker), rebuild with `npx expo run:ios` (or `--device` for your phone) before `expo start`.
 
 Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platform installed). The App Store version of Expo Go lags behind the latest SDK, so it can't run this project.
 

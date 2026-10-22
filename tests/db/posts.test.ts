@@ -1,0 +1,132 @@
+import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
+import type { PGlite } from '@electric-sql/pglite';
+import { asUser, createDb, createUser } from './db';
+
+let db: PGlite;
+let ana: string, ben: string, cat: string;
+beforeEach(async () => {
+  db = await createDb();
+  ana = await createUser(db, 'ana');
+  ben = await createUser(db, 'ben');
+  cat = await createUser(db, 'cat');
+});
+afterEach(() => db.close());
+
+async function connect(a: string, b: string, status = 'accepted') {
+  await db.query('insert into public.connections (requester_id, addressee_id, status) values ($1, $2, $3)', [
+    a,
+    b,
+    status,
+  ]);
+}
+
+async function post(as: string, body: string, imagePath: string | null = null) {
+  const { rows } = await asUser(db, as, () =>
+    db.query<{ id: number }>(
+      'insert into public.posts (author_id, body, image_path) values ($1, $2, $3) returning id',
+      [as, body, imagePath],
+    ),
+  );
+  return rows[0].id;
+}
+
+async function unseen(as: string) {
+  const { rows } = await asUser(db, as, () =>
+    db.query<{ body: string }>('select * from public.unseen_posts()'),
+  );
+  return rows.map((r) => r.body);
+}
+
+const markSeen = (as: string, ids: number[]) =>
+  asUser(db, as, () => db.query('select public.mark_posts_seen($1)', [ids]));
+
+describe('posts', () => {
+  it("shows connections' unseen posts, newest first, until each viewer has seen them", async () => {
+    await connect(ana, ben);
+    await connect(ana, cat);
+    const first = await post(ana, 'first');
+    await db.query("update public.posts set created_at = now() - interval '1 hour' where id = $1", [first]);
+    await post(ana, 'second');
+
+    expect(await unseen(ben)).toEqual(['second', 'first']);
+    expect(await unseen(ana)).toEqual([]); // not your own posts
+
+    await markSeen(ben, [first]);
+    expect(await unseen(ben)).toEqual(['second']);
+    expect(await unseen(cat)).toEqual(['second', 'first']);
+  });
+
+  it('hides posts from people who are not connected, or only requested', async () => {
+    await connect(ana, ben, 'pending');
+    const id = await post(ana, 'hello');
+
+    expect(await unseen(ben)).toEqual([]);
+    expect(await unseen(cat)).toEqual([]);
+    const { rows } = await asUser(db, cat, () => db.query('select * from public.posts'));
+    expect(rows).toEqual([]);
+
+    // Marking a post you can't see does nothing.
+    await markSeen(cat, [id]);
+    expect((await db.query('select * from public.post_views')).rows).toEqual([]);
+  });
+
+  it('hides posts again once the connection is removed', async () => {
+    await connect(ana, ben);
+    await post(ana, 'hello');
+    expect(await unseen(ben)).toEqual(['hello']);
+
+    await db.query('delete from public.connections');
+    expect(await unseen(ben)).toEqual([]);
+  });
+
+  it('only lets you post as yourself, with images from your own folder', async () => {
+    await expect(asUser(db, ana, () =>
+      db.query('insert into public.posts (author_id, body) values ($1, $2)', [ben, 'fake']),
+    )).rejects.toThrow();
+    await expect(post(ana, '', `${ben}/x.jpg`)).rejects.toThrow();
+    await expect(post(ana, '')).rejects.toThrow(); // empty
+    await post(ana, '', `${ana}/x.jpg`);
+  });
+
+  it('only lets the author delete a post', async () => {
+    await connect(ana, ben);
+    await post(ana, 'hello');
+
+    await asUser(db, ben, () => db.query('delete from public.posts'));
+    expect(await unseen(ben)).toEqual(['hello']);
+
+    await asUser(db, ana, () => db.query('delete from public.posts'));
+    expect(await unseen(ben)).toEqual([]);
+  });
+
+  it("doesn't let clients read or write views directly", async () => {
+    await expect(asUser(db, ana, () => db.query('select * from public.post_views'))).rejects.toThrow();
+  });
+});
+
+describe('post images', () => {
+  const upload = (as: string, name: string) =>
+    asUser(db, as, () =>
+      db.query("insert into storage.objects (bucket_id, name) values ('post-images', $1)", [name]),
+    );
+  const visibleImages = async (as: string) => {
+    const { rows } = await asUser(db, as, () => db.query<{ name: string }>('select name from storage.objects'));
+    return rows.map((r) => r.name);
+  };
+
+  it('can only be uploaded to your own folder', async () => {
+    await upload(ana, `${ana}/a.jpg`);
+    await expect(upload(ana, `${ben}/a.jpg`)).rejects.toThrow();
+  });
+
+  it('are visible to the author and to connections who can see the post', async () => {
+    await connect(ana, ben);
+    await upload(ana, `${ana}/a.jpg`);
+    expect(await visibleImages(ben)).toEqual([]); // not posted yet
+
+    await post(ana, '', `${ana}/a.jpg`);
+    expect(await visibleImages(ana)).toEqual([`${ana}/a.jpg`]);
+    expect(await visibleImages(ben)).toEqual([`${ana}/a.jpg`]);
+    expect(await visibleImages(cat)).toEqual([]);
+  });
+});
