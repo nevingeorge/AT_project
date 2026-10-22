@@ -25,7 +25,7 @@ Core rules from the spec:
 
 ## What's in the repo
 
-There is no app code yet.
+Stage 1 of the app is built: email sign-in, profiles, and connection requests with the caps (by username, invite link or QR code). Posts, groups, chat and the real home screen come next.
 
 | Path | What it is |
 |---|---|
@@ -33,8 +33,23 @@ There is no app code yet.
 | `project_overview.md` | Markdown copy of the spec |
 | `SPEC_UPDATES.md` | Decisions that override the spec |
 | `CHANGES.md` | Change log; update it after every set of changes (see below) |
-| `README.md` | Placeholder |
+| `README.md` | How to set up Supabase and run the app and checks |
+| `src/app/` | Expo Router screens. Every file is a route; `_layout.tsx` files are navigators. `(app)/` holds the signed-in screens. |
+| `src/lib/` | Supabase client (`supabase.ts`), session and own-profile state (`session.tsx`), error-code messages (`errors.ts`), add-me links (`invite.ts`) |
+| `src/components/` | Shared UI (`ui.tsx`) and the profile form |
+| `src/theme.ts` | Colors, corner radius and spacing for the retro theme |
+| `supabase/migrations/` | Database schema, row-level security and functions. Apply in name order. |
+| `tests/db/` | Database tests: run the migrations in PGlite (in-memory Postgres) on top of a stub of Supabase's `auth` schema and roles |
 | `Signal/` | Local-only reference code, gitignored (see below) |
+
+### App and backend
+
+- Expo SDK 58, React Native, TypeScript, Expo Router. Expo changes a lot between SDKs: check the docs for the installed version (https://docs.expo.dev/llms.txt) rather than relying on memory, and add packages with `npx expo install`.
+- Supabase handles auth and Postgres. Env vars: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`).
+- Security lives in the database, not the app. Clients may only write their own profile. Connection changes go through `security definer` functions (`send_connection_request`, `respond_to_connection_request`, `remove_connection`) that enforce the caps. Supabase grants everything on new public tables to clients by default, so every new table must revoke and grant back explicitly and enable RLS.
+- `profiles.is_verified_minor` is admin-only and hidden from clients; it sets the 150 cap.
+- Database functions raise short error codes (`cap_reached`, ...); `src/lib/errors.ts` maps them to user-facing text.
+- Checks: `npm test`, `npm run typecheck`, `npx expo lint`.
 
 ### `Signal/` (reference only)
 
