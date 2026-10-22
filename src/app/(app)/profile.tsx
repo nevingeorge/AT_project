@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ProfileForm } from '../../components/ProfileForm';
 import { Body, Button, Screen } from '../../components/ui';
@@ -24,6 +25,8 @@ export default function ProfileScreen() {
           return error;
         }}
       />
+      <Button title="Your posts" variant="secondary" onPress={() => router.push('/my-posts')} />
+      <Button title="Connections" variant="secondary" onPress={() => router.push('/connections')} />
       <Button
         title="Sign out"
         variant="secondary"

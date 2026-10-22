@@ -37,3 +37,16 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Private profiles | Before a request is accepted, the person receiving it sees the sender's name and username; the sender sees only the username they typed. |
 | Declined requests | Deleted silently; the sender isn't told and can ask again later. Blocking comes later. |
 | Under-18 verification | Not built yet. An admin marks a user as a verified minor in the database, which sets their cap to 150. Nobody else can see that flag. |
+
+## 2026-10-22
+
+### Stage 2 build choices
+
+| Topic | Decision |
+| --- | --- |
+| Who sees a post | Every post goes to all your connections for now. Posting to a group or to one person comes with groups and chat. If you remove a connection, they stop seeing your posts. |
+| When a post counts as seen | Once at least half of it has been on screen for a second. It stays on screen until you leave the home screen, then isn't shown there again. There's no pull-to-refresh; home reloads when you come back to it or reopen the app. |
+| Order | Unseen posts are shown newest first. No ranking. |
+| Post contents | Text up to 2,000 characters, an optional prompt, and at most one photo. Photos are shrunk to 1600 pixels wide before upload to keep storage small. Series of photos come later. |
+| Prompts | The four prompts from the spec, with two typos fixed ("What's on your mind?", "What's something you're grateful about from the last week?"). Under-18 prompts come later. |
+| Your own posts | Not shown on your home screen. You can see and delete them under Profile > Your posts; deleting removes the photo too. |
