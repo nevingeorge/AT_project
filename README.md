@@ -33,7 +33,7 @@ npm install
 npx expo start
 ```
 
-After pulling changes that add native packages (stage 2 added the photo picker), rebuild with `npx expo run:ios` (or `--device` for your phone) before `expo start`.
+After pulling changes, run `npm install`. If they add native packages (stage 2 added the photo picker), also rebuild with `npx expo run:ios` (or `--device` for your phone) before `expo start`.
 
 Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platform installed). The App Store version of Expo Go lags behind the latest SDK, so it can't run this project.
 
