@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { PostCard } from '../../components/PostCard';
 import { Body, Button, ErrorText, Screen } from '../../components/ui';
 import { friendlyError } from '../../lib/errors';
+import type { Group } from '../../lib/groups';
 import { deletePost, signedImageUrls, type Post } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -16,13 +17,22 @@ export default function MyPosts() {
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('posts')
-      .select('id, prompt, body, image_path, created_at')
-      .eq('author_id', profile!.id)
-      .order('created_at', { ascending: false });
-    setError(friendlyError(error));
-    if (error) return;
+    const [list, groups] = await Promise.all([
+      supabase
+        .from('posts')
+        .select('id, group_id, prompt, body, image_path, created_at')
+        .eq('author_id', profile!.id)
+        .order('created_at', { ascending: false }),
+      supabase.rpc('list_groups'),
+    ]);
+    const failed = list.error ?? groups.error;
+    setError(friendlyError(failed));
+    if (failed) return;
+    const groupNames = new Map((groups.data as Group[]).map((g) => [g.id, g.name]));
+    const data = (list.data ?? []).map(({ group_id, ...post }) => ({
+      ...post,
+      group_name: group_id === null ? null : (groupNames.get(group_id) ?? 'A group you left'),
+    }));
     setPosts(data);
     setImageUrls(await signedImageUrls(data));
   }, [profile]);

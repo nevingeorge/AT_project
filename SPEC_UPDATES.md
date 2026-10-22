@@ -50,3 +50,14 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Post contents | Text up to 2,000 characters, an optional prompt, and at most one photo. Photos are shrunk to 1600 pixels wide before upload to keep storage small. Series of photos come later. |
 | Prompts | The four prompts from the spec, with two typos fixed ("What's on your mind?", "What's something you're grateful about from the last week?"). Under-18 prompts come later. |
 | Your own posts | Not shown on your home screen. You can see and delete them under Profile > Your posts; deleting removes the photo too. |
+
+### Stage 3 build choices (groups)
+
+| Topic | Decision |
+| --- | --- |
+| Default groups | Everyone starts with two empty groups, "Close friends" and "Family". They work like any other group: you can rename or delete them. |
+| Who runs a group | The person who creates it owns it. Only the owner adds people, removes people, renames it or deletes it. Anyone else can leave. Group chat comes in a later stage. |
+| Adding people | The owner adds connections directly; there's no invite to accept, since everyone in the group is already connected to everyone else. The app only lists connections who are connected to everyone already in the group. |
+| Removing a connection | Keeps every group all-connected. In each group you both belong to, you leave, unless it's your group, in which case they're removed. |
+| Posting to a group | A post goes to all your connections or to one group. Members who join later don't see posts made before they joined, and people who leave stop seeing the group's posts. |
+| Deleting a group | Also deletes every post made to it, so those posts never fall back to being shown to all connections. |

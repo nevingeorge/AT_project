@@ -25,7 +25,7 @@ Core rules from the spec:
 
 ## What's in the repo
 
-Built so far: stage 1 (email sign-in, profiles, connection requests with the caps by username, invite link or QR code) and stage 2 (the home screen, text and photo posts with prompts, seen tracking, "Your posts" with delete). Groups and chat come next.
+Built so far: stage 1 (email sign-in, profiles, connection requests with the caps by username, invite link or QR code), stage 2 (the home screen, text and photo posts with prompts, seen tracking, "Your posts" with delete) and stage 3 (groups, posting to a group). Chat comes next.
 
 | Path | What it is |
 |---|---|
@@ -35,8 +35,8 @@ Built so far: stage 1 (email sign-in, profiles, connection requests with the cap
 | `CHANGES.md` | Change log; update it after every set of changes (see below) |
 | `README.md` | How to set up Supabase and run the app and checks |
 | `src/app/` | Expo Router screens. Every file is a route; `_layout.tsx` files are navigators. `(app)/` holds the signed-in screens. |
-| `src/lib/` | Supabase client (`supabase.ts`), session and own-profile state (`session.tsx`), error-code messages (`errors.ts`), add-me links (`invite.ts`), post prompts, photo upload and signed photo links (`posts.ts`) |
-| `src/components/` | Shared UI (`ui.tsx`), the profile form and `PostCard` |
+| `src/lib/` | Supabase client (`supabase.ts`), session and own-profile state (`session.tsx`), error-code messages (`errors.ts`), add-me links (`invite.ts`), post prompts, photo upload and signed photo links (`posts.ts`), the `Group` type (`groups.ts`) |
+| `src/components/` | Shared UI (`ui.tsx`, including `Chip`), the profile form and `PostCard` |
 | `src/theme.ts` | Colors, corner radius and spacing for the retro theme |
 | `supabase/migrations/` | Database schema, row-level security and functions. Apply in name order. |
 | `tests/db/` | Database tests: run the migrations in PGlite (in-memory Postgres) on top of a stub of Supabase's `auth` and `storage` schemas and roles |
@@ -47,7 +47,8 @@ Built so far: stage 1 (email sign-in, profiles, connection requests with the cap
 - Expo SDK 58, React Native, TypeScript, Expo Router. Expo changes a lot between SDKs: check the docs for the installed version (https://docs.expo.dev/llms.txt) rather than relying on memory, and add packages with `npx expo install`.
 - Supabase handles auth and Postgres. Env vars: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`).
 - Security lives in the database, not the app. Clients may only write their own profile. Connection changes go through `security definer` functions (`send_connection_request`, `respond_to_connection_request`, `remove_connection`) that enforce the caps. Supabase grants everything on new public tables to clients by default, so every new table must revoke and grant back explicitly and enable RLS.
-- Posts go to all of the author's current connections. The home screen calls `unseen_posts()`; the app calls `mark_posts_seen()` once a post has been half on screen for a second, and seen posts aren't shown on home again. Photos are in the private `post-images` storage bucket under `<user id>/`, readable by the author and by anyone who can see a post using them, and shown through signed links.
+- Groups: up to 30 people, all connected to each other; everyone gets "Close friends" and "Family" on sign-up. The `groups` and `group_members` tables have no client grants at all: everything goes through functions (`create_group`, `add_group_member`, `remove_group_member`, `list_groups`, `addable_connections`, ...). Only the owner adds, removes, renames or deletes. `remove_connection` also takes one person out of every group the pair shares, so the all-connected rule always holds.
+- A post goes to all of the author's current connections, or to one group (`posts.group_id`). Who can see a post is decided in one place, `can_see_post()`: group posts are seen by current members who joined before the post was made. The home screen calls `unseen_posts()`; the app calls `mark_posts_seen()` once a post has been half on screen for a second, and seen posts aren't shown on home again. Photos are in the private `post-images` storage bucket under `<user id>/`, readable by the author and by anyone who can see a post using them, and shown through signed links.
 - `profiles.is_verified_minor` is admin-only and hidden from clients; it sets the 150 cap.
 - Database functions raise short error codes (`cap_reached`, ...); `src/lib/errors.ts` maps them to user-facing text.
 - Checks: `npm test`, `npm run typecheck`, `npx expo lint`.

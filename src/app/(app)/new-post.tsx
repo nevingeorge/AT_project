@@ -1,9 +1,10 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
-import { Body, Button, ErrorText, Field, Screen } from '../../components/ui';
+import { Body, Button, Chip, ErrorText, Field, Screen } from '../../components/ui';
 import { friendlyError } from '../../lib/errors';
+import type { Group } from '../../lib/groups';
 import { uploadPostImage } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -16,8 +17,18 @@ export default function NewPost() {
   const { prompt } = useLocalSearchParams<{ prompt?: string }>();
   const [body, setBody] = useState('');
   const [photo, setPhoto] = useState<Photo | null>(null);
+  const [groups, setGroups] = useState<Group[]>([]);
+  // null means all connections.
+  const [groupId, setGroupId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    supabase.rpc('list_groups').then(({ data, error }) => {
+      if (error) setError(friendlyError(error));
+      else setGroups(data);
+    });
+  }, []);
 
   async function pickPhoto() {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 1 });
@@ -31,7 +42,7 @@ export default function NewPost() {
       const imagePath = photo ? await uploadPostImage(profile!.id, photo) : null;
       const { error } = await supabase
         .from('posts')
-        .insert({ author_id: profile!.id, prompt: prompt ?? null, body: body.trim(), image_path: imagePath });
+        .insert({ author_id: profile!.id, group_id: groupId, prompt: prompt ?? null, body: body.trim(), image_path: imagePath });
       if (error) throw error;
       router.back();
     } catch (e) {
@@ -42,7 +53,18 @@ export default function NewPost() {
 
   return (
     <Screen>
-      <Body muted>Your post goes to all your connections. Each of them sees it once.</Body>
+      <Body muted>Who should see it? Each of them sees it once.</Body>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <Chip label="All connections" selected={groupId === null} onPress={() => setGroupId(null)} />
+        {groups.map((g) => (
+          <Chip
+            key={g.id}
+            label={`${g.name} (${g.member_count})`}
+            selected={groupId === g.id}
+            onPress={() => setGroupId(g.id)}
+          />
+        ))}
+      </View>
       <Field
         label={prompt ?? 'Write anything'}
         value={body}

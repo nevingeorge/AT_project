@@ -80,6 +80,19 @@ export function Button({
   );
 }
 
+// A small rounded option, e.g. a prompt or who a post goes to.
+export function Chip({ label, onPress, selected }: { label: string; onPress: () => void; selected?: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.chip, selected && styles.primary, pressed && styles.dimmed]}>
+      <Text style={[styles.chipText, selected && { color: colors.accentInk }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing, gap: spacing },
@@ -119,4 +132,13 @@ const styles = StyleSheet.create({
   secondary: { backgroundColor: colors.card },
   dimmed: { opacity: 0.6 },
   buttonText: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  chip: {
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radius,
+    backgroundColor: colors.background,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  chipText: { fontSize: 15, color: colors.ink },
 });

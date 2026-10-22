@@ -1,17 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, FlatList, Pressable, StyleSheet, Text, View, type FlatListProps } from 'react-native';
+import { AppState, FlatList, StyleSheet, Text, View, type FlatListProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PostCard } from '../../components/PostCard';
-import { Body, Button, Card, ErrorText, Title } from '../../components/ui';
+import { Body, Button, Card, Chip, ErrorText, Title } from '../../components/ui';
 import { friendlyError } from '../../lib/errors';
 import { prompts, signedImageUrls, type Post } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
-import { colors, radius, spacing } from '../../theme';
+import { colors, spacing } from '../../theme';
 
 // The one home screen: create a post, then the posts you haven't seen yet,
-// then everything else. Messages and groups come in later stages.
+// then everything else. Messages come in a later stage.
 export default function Home() {
   const { profile } = useSession();
   const [posts, setPosts] = useState<Post[] | null>(null);
@@ -61,7 +61,7 @@ export default function Home() {
       <Title>Hi, {profile!.display_name}!</Title>
       <Card>
         <Text style={styles.cardTitle}>Create a post</Text>
-        <Body muted>Pick a prompt, or write whatever you like. It goes to all your connections.</Body>
+        <Body muted>Pick a prompt, or write whatever you like. Share it with all your connections or just one group.</Body>
         <View style={styles.chips}>
           {prompts.map((prompt) => (
             <Chip key={prompt} label={prompt} onPress={() => router.push({ pathname: '/new-post', params: { prompt } })} />
@@ -81,6 +81,7 @@ export default function Home() {
         variant="secondary"
         onPress={() => router.push('/connections')}
       />
+      <Button title="Groups" variant="secondary" onPress={() => router.push('/groups')} />
       <Button title="About" variant="secondary" onPress={() => router.push('/about')} />
     </View>
   );
@@ -105,28 +106,11 @@ export default function Home() {
 // second. FlatList doesn't allow this to change, so it's defined once.
 const viewabilityConfig = { itemVisiblePercentThreshold: 50, minimumViewTime: 1000 };
 
-function Chip({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.chip, pressed && { opacity: 0.6 }]}>
-      <Text style={styles.chipText}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing, gap: spacing },
   section: { gap: spacing },
   cardTitle: { fontSize: 20, fontWeight: '800', color: colors.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radius,
-    backgroundColor: colors.background,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  chipText: { fontSize: 15, color: colors.ink },
   done: { fontSize: 18, fontWeight: '700', color: colors.muted, textAlign: 'center', paddingVertical: spacing },
 });
