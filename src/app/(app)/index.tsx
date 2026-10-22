@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PostCard } from '../../components/PostCard';
 import { Body, Button, Card, Chip, ErrorText, Title } from '../../components/ui';
 import { friendlyError } from '../../lib/errors';
+import type { Group } from '../../lib/groups';
 import { prompts, signedImageUrls, type Post } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -17,20 +18,29 @@ export default function Home() {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [requests, setRequests] = useState(0);
+  // Group invitations to you plus invites waiting on your approval.
+  const [groupActions, setGroupActions] = useState(0);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [unseen, connections] = await Promise.all([
+    const [unseen, connections, groups, invites] = await Promise.all([
       supabase.rpc('unseen_posts'),
       supabase.rpc('list_connections'),
+      supabase.rpc('list_groups'),
+      supabase.rpc('my_group_invites'),
     ]);
-    if (unseen.error || connections.error) {
-      setError(friendlyError(unseen.error ?? connections.error));
+    const failed = unseen.error ?? connections.error ?? groups.error ?? invites.error;
+    if (failed) {
+      setError(friendlyError(failed));
       return;
     }
     setError('');
     setPosts(unseen.data);
     setImageUrls(await signedImageUrls(unseen.data));
+    setGroupActions(
+      (groups.data as Group[]).reduce((n, g) => n + g.to_review, 0) +
+        invites.data.filter((i: { accepted: boolean }) => !i.accepted).length,
+    );
     setRequests(connections.data.filter((c: { status: string; incoming: boolean }) => c.status === 'pending' && c.incoming).length);
   }, []);
 
@@ -81,7 +91,11 @@ export default function Home() {
         variant="secondary"
         onPress={() => router.push('/connections')}
       />
-      <Button title="Groups" variant="secondary" onPress={() => router.push('/groups')} />
+      <Button
+        title={groupActions > 0 ? `Groups (${groupActions} waiting for you)` : 'Groups'}
+        variant="secondary"
+        onPress={() => router.push('/groups')}
+      />
       <Button title="About" variant="secondary" onPress={() => router.push('/about')} />
     </View>
   );

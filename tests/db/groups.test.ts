@@ -29,7 +29,32 @@ async function createGroup(as: string, name = 'Trip') {
   return rows[0].create_group;
 }
 
-const add = (as: string, group: number, member: string) => rpc(as, 'add_group_member', [group, member]);
+const invite = (as: string, group: number, invitee: string) => rpc(as, 'invite_to_group', [group, invitee]);
+
+async function queue(as: string, group: number) {
+  const { rows } = await rpc<{ invite_id: number; username: string; waiting_on: string[]; accepted: boolean }>(
+    as,
+    'list_group_invites',
+    [group],
+  );
+  return rows;
+}
+
+async function myInvite(as: string) {
+  const { rows } = await rpc<{ invite_id: number }>(as, 'my_group_invites');
+  return rows[0].invite_id;
+}
+
+// The whole join flow: `as` invites, every member approves, the invitee accepts.
+async function add(as: string, group: number, invitee: string) {
+  await invite(as, group, invitee);
+  const inviteId = await myInvite(invitee);
+  const { rows } = await db.query<{ member_id: string }>('select member_id from public.group_members where group_id = $1', [
+    group,
+  ]);
+  for (const m of rows) await rpc(m.member_id, 'review_group_invite', [inviteId, true]);
+  await rpc(invitee, 'respond_to_group_invite', [inviteId, true]);
+}
 
 async function members(as: string, group: number) {
   const { rows } = await rpc<{ username: string }>(as, 'list_group_members', [group]);
@@ -56,50 +81,138 @@ describe('groups', () => {
     ]);
   });
 
-  it('only adds people who are connected to every member', async () => {
+  it('joins once the invitee accepts and every member approves, connecting them with everyone', async () => {
+    await connect(ana, ben);
+    await connect(ben, cat);
+    const trip = await createGroup(ana);
+    await add(ana, trip, ben);
+
+    // Ben invites Cat, who isn't connected to Ana yet.
+    expect((await rpc<{ username: string }>(ben, 'invitable_connections', [trip])).rows.map((r) => r.username)).toEqual([
+      'cat',
+    ]);
+    await invite(ben, trip, cat);
+    await expect(invite(ben, trip, cat)).rejects.toThrow('already_invited');
+    expect(await queue(ana, trip)).toMatchObject([{ username: 'cat', accepted: false, waiting_on: ['ana'] }]);
+
+    const id = await myInvite(cat);
+    await rpc(cat, 'respond_to_group_invite', [id, true]);
+    expect(await members(ana, trip)).toEqual(['ana', 'ben']); // still waiting on Ana
+
+    await rpc(ana, 'review_group_invite', [id, true]);
+    expect(await members(ana, trip)).toEqual(['ana', 'ben', 'cat']);
+    expect(await queue(ana, trip)).toEqual([]);
+    const { rows } = await db.query('select * from public.connections where $1 in (requester_id, addressee_id)', [cat]);
+    expect(rows).toHaveLength(2); // now connected to Ana as well
+  });
+
+  it('drops the invite if any member or the invitee says no', async () => {
     await connect(ana, ben);
     await connect(ana, cat);
     const trip = await createGroup(ana);
-
-    const addable = async () => (await rpc<{ username: string }>(ana, 'addable_connections', [trip])).rows.map((r) => r.username);
-    expect(await addable()).toEqual(['ben', 'cat']);
-
     await add(ana, trip, ben);
-    expect(await addable()).toEqual([]); // cat isn't connected to ben
-    await expect(add(ana, trip, cat)).rejects.toThrow('not_connected_to_all');
-    await expect(add(ana, trip, ben)).rejects.toThrow('already_in_group');
 
-    await connect(ben, cat);
-    await add(ana, trip, cat);
-    expect(await members(ben, trip)).toEqual(['ana', 'ben', 'cat']);
+    await invite(ana, trip, cat);
+    await rpc(ben, 'review_group_invite', [(await queue(ben, trip))[0].invite_id, false]);
+    expect(await queue(ana, trip)).toEqual([]);
+
+    await invite(ana, trip, cat);
+    await rpc(cat, 'respond_to_group_invite', [await myInvite(cat), false]);
+    expect(await queue(ana, trip)).toEqual([]);
+    expect(await members(ana, trip)).toEqual(['ana', 'ben']);
   });
 
-  it('caps groups at 30 people', async () => {
+  it('finishes an invite when the last member it waited on leaves', async () => {
+    await connect(ana, ben);
+    await connect(ana, cat);
     const trip = await createGroup(ana);
-    // 29 people besides ana, all connected to each other and to ana.
+    await add(ana, trip, ben);
+    await invite(ana, trip, cat);
+    await rpc(cat, 'respond_to_group_invite', [await myInvite(cat), true]);
+
+    await rpc(ben, 'remove_group_member', [trip, ben]);
+    expect(await members(ana, trip)).toEqual(['ana', 'cat']);
+  });
+
+  it('only lets you invite your own connections, and only the owner if the owner says so', async () => {
+    await connect(ana, ben);
+    await connect(ben, cat);
+    const trip = await createGroup(ana);
+    await expect(invite(ana, trip, cat)).rejects.toThrow('not_connected');
+    await expect(invite(cat, trip, ben)).rejects.toThrow('group_not_found');
+    await add(ana, trip, ben);
+
+    await rpc(ana, 'set_group_invite_policy', [trip, 'owner']);
+    await expect(invite(ben, trip, cat)).rejects.toThrow('only_owner_invites');
+    await rpc(ben, 'set_group_invite_policy', [trip, 'everyone']); // not the owner: ignored
+    await expect(invite(ben, trip, cat)).rejects.toThrow('only_owner_invites');
+  });
+
+  it("won't let joining push anyone past their connection cap", async () => {
+    await connect(ana, ben);
+    await connect(ana, cat);
+    const trip = await createGroup(ana);
+    await add(ana, trip, ben);
+    // Cat has 249 more connections, 250 in all, so can't also connect with Ben.
+    await db.query(
+      `with u as (insert into auth.users select from generate_series(1, 249) returning id),
+       p as (insert into public.profiles (id, username, display_name)
+             select id, 'u' || substr(replace(id::text, '-', ''), 1, 19), 'x' from u returning id)
+       insert into public.connections (requester_id, addressee_id, status) select $1, id, 'accepted' from p`,
+      [cat],
+    );
+    await invite(ana, trip, cat);
+    const id = await myInvite(cat);
+    await rpc(cat, 'respond_to_group_invite', [id, true]);
+    await expect(rpc(ben, 'review_group_invite', [id, true])).rejects.toThrow('join_cap_reached');
+    expect(await members(ana, trip)).toEqual(['ana', 'ben']);
+  });
+
+  it('drops invites between people who remove each other', async () => {
+    await connect(ana, ben);
+    await connect(ana, cat);
+    await connect(ben, cat);
+    const trip = await createGroup(ana);
+    await add(ana, trip, ben);
+    await invite(ana, trip, cat);
+
+    const { rows } = await db.query<{ id: number }>(
+      'select id from public.connections where $1 in (requester_id, addressee_id) and $2 in (requester_id, addressee_id)',
+      [ben, cat],
+    );
+    await rpc(ben, 'remove_connection', [rows[0].id]);
+    expect(await queue(ana, trip)).toEqual([]);
+  });
+
+  it('caps groups at 30 people, counting pending invites', async () => {
+    const trip = await createGroup(ana);
     const { rows } = await db.query<{ id: string }>(
       `with u as (insert into auth.users select from generate_series(1, 30) returning id)
        insert into public.profiles (id, username, display_name)
        select id, 'u' || substr(replace(id::text, '-', ''), 1, 19), 'x' from u returning id`,
     );
-    const everyone = [ana, ...rows.map((r) => r.id)];
+    const others = rows.map((r) => r.id);
     await db.query(
       `insert into public.connections (requester_id, addressee_id, status)
-       select a, b, 'accepted' from unnest($1::uuid[]) a, unnest($1::uuid[]) b where a < b`,
-      [everyone],
+       select $1, b, 'accepted' from unnest($2::uuid[]) b`,
+      [ana, others],
     );
-    for (const id of everyone.slice(1, 30)) await add(ana, trip, id);
-    await expect(add(ana, trip, everyone[30])).rejects.toThrow('group_full');
+    // 28 members besides Ana, plus one pending invite, makes 30.
+    await db.query('insert into public.group_members (group_id, member_id) select $1, unnest($2::uuid[])', [
+      trip,
+      others.slice(0, 28),
+    ]);
+    await invite(ana, trip, others[28]);
+    await expect(invite(ana, trip, others[29])).rejects.toThrow('group_full');
   });
 
-  it('only lets the owner add, remove, rename and delete', async () => {
+  it('only lets the owner remove, rename and delete', async () => {
     await connect(ana, ben);
     await connect(ana, cat);
     await connect(ben, cat);
     const trip = await createGroup(ana);
     await add(ana, trip, ben);
 
-    await expect(add(ben, trip, cat)).rejects.toThrow('group_not_found');
     await expect(rpc(cat, 'remove_group_member', [trip, ben])).rejects.toThrow('group_not_found');
     await rpc(ben, 'rename_group', [trip, 'Mine']);
     await rpc(ben, 'delete_group', [trip]);

@@ -56,8 +56,10 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Topic | Decision |
 | --- | --- |
 | Default groups | Everyone starts with two empty groups, "Close friends" and "Family". They work like any other group: you can rename or delete them. |
-| Who runs a group | The person who creates it owns it. Only the owner adds people, removes people, renames it or deletes it. Anyone else can leave. Group chat comes in a later stage. |
-| Adding people | The owner adds connections directly; there's no invite to accept, since everyone in the group is already connected to everyone else. The app only lists connections who are connected to everyone already in the group. |
-| Removing a connection | Keeps every group all-connected. In each group you both belong to, you leave, unless it's your group, in which case they're removed. |
+| Group size in v1 | v1 is for close connections, so most groups will likely be under 10 people (the cap is still 30). Larger groups of less personal connections belong in apps like WhatsApp. |
+| Who runs a group | The person who creates it owns it. Only the owner removes people, renames it, deletes it or changes who can invite. Anyone else can leave. Group chat comes in a later stage. |
+| Joining a group | Any member can invite one of their connections, which puts them in the group's queue. They join only once they say yes and every member of the group approves, since everyone in a group must be connected. Joining then connects them with any member they weren't connected to yet (within everyone's connection cap). One "no" from a member or from the invited person removes the invite. Pending invites count toward the 30. |
+| Who can invite | A group setting, set by the owner: everyone in the group (the default) or only the owner. |
+| Removing a connection | Keeps every group all-connected. In each group you both belong to, you leave, unless it's your group, in which case they're removed. Any pending invite that would put the two of you in a group together is dropped. |
 | Posting to a group | A post goes to all your connections or to one group. Members who join later don't see posts made before they joined, and people who leave stop seeing the group's posts. |
 | Deleting a group | Also deletes every post made to it, so those posts never fall back to being shown to all connections. |
