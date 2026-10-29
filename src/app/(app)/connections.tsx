@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Alert, Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { Body, Button, Card, ErrorText, Field, Screen, Title } from '../../components/ui';
+import { openChat } from '../../lib/chats';
 import { friendlyError } from '../../lib/errors';
 import { addMeLink } from '../../lib/invite';
 import { useSession } from '../../lib/session';
@@ -10,6 +11,7 @@ import { supabase } from '../../lib/supabase';
 
 type Connection = {
   connection_id: number;
+  other_id: string;
   username: string;
   display_name: string | null;
   status: 'pending' | 'accepted';
@@ -155,6 +157,10 @@ export default function Connections() {
             {c.display_name} (@{c.username})
           </Body>
           <Row>
+            <Button
+              title="Message"
+              onPress={() => openChat({ other_id: c.other_id, group_id: null, name: c.display_name! })}
+            />
             <Button title="Remove" variant="secondary" onPress={() => confirmRemove(c)} />
           </Row>
         </Card>

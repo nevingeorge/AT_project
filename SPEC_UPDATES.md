@@ -63,3 +63,18 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Removing a connection | Keeps every group all-connected. In each group you both belong to, you leave, unless it's your group, in which case they're removed. Any pending invite that would put the two of you in a group together is dropped. |
 | Posting to a group | A post goes to all your connections or to one group. Members who join later don't see posts made before they joined, and people who leave stop seeing the group's posts. |
 | Deleting a group | Also deletes every post made to it, so those posts never fall back to being shown to all connections. |
+
+## 2026-10-29
+
+### Stage 4 build choices (chat)
+
+| Topic | Decision |
+| --- | --- |
+| Who you can message | Any of your connections, one-on-one, and any group you're in. Each group has one group chat. |
+| What a message can be | Text only, up to 2,000 characters. Photos, voice memos and video in chat come later. |
+| Who sees a message | 1:1 messages are seen by the two of you while you're connected. Removing the connection hides the chat from both of you (it comes back if you reconnect). Group messages follow the group post rule: people who join later don't see what was said before they joined, and people who leave stop seeing the chat. Deleting a group deletes its chat. |
+| New messages on home | Home lists only chats with messages you haven't read, as "New messages" and "New group messages", each with how many are new. "All messages" lists every chat, most recent first. A chat counts as read once you open it. |
+| Older messages | A chat shows the last month. "View older messages" shows the rest. |
+| Live updates | New messages appear while a chat is open. Home and the chat list don't update live; they refresh when you come back to them, like posts. No push notifications yet. |
+| Deleting messages | You can delete your own messages (long-press), which removes them for everyone. |
+| Chat history setting | The spec's per-chat retention setting (1 day to indefinitely) comes later. For now messages are kept until deleted. |
