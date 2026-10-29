@@ -22,6 +22,8 @@ export default function AppLayout() {
       <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
       <Stack.Screen name="my-posts" options={{ title: 'Your posts' }} />
       <Stack.Screen name="about" options={{ title: 'About' }} />
+      <Stack.Screen name="societal-issues" options={{ title: 'Societal issues' }} />
+      <Stack.Screen name="statistics" options={{ title: 'Statistics and Headlines' }} />
       <Stack.Screen name="add/[username]" options={{ title: 'Add connection' }} />
     </Stack>
   );

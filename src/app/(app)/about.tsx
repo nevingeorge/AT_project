@@ -1,12 +1,14 @@
-import { Body, Screen, Title } from '../../components/ui';
+import { router } from 'expo-router';
+import { InfoText } from '../../components/InfoText';
+import { Button, Screen } from '../../components/ui';
+import { about } from '../../content/about';
 
-// Placeholder until Nevin writes this page (see SPEC_UPDATES.md: info pages
-// are written by Nevin, not generated).
 export default function About() {
   return (
     <Screen>
-      <Title>About</Title>
-      <Body muted>{"[Placeholder: this page hasn't been written yet.]"}</Body>
+      <InfoText markdown={about} />
+      <Button title="Societal issues" variant="secondary" onPress={() => router.push('/societal-issues')} />
+      <Button title="Statistics and Headlines" variant="secondary" onPress={() => router.push('/statistics')} />
     </Screen>
   );
 }

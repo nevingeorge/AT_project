@@ -25,7 +25,7 @@ Core rules from the spec:
 
 ## What's in the repo
 
-Built so far: stage 1 (email and password sign-up confirmed with an emailed code, password sign-in, code sign-in for a forgotten password, profiles, connection requests with the caps by username, invite link or QR code), stage 2 (the home screen, text and photo posts with prompts, seen tracking, "Your posts" with delete), stage 3 (groups, posting to a group) and stage 4 (1:1 and group chat with text and photos, and a per-chat setting for how long messages are kept).
+Built so far: stage 1 (email and password sign-up confirmed with an emailed code, password sign-in, code sign-in for a forgotten password, profiles, connection requests with the caps by username, invite link or QR code), stage 2 (the home screen, text and photo posts with prompts, seen tracking, "Your posts" with delete), stage 3 (groups, posting to a group) stage 4 (1:1 and group chat with text and photos, and a per-chat setting for how long messages are kept) and the info pages (About, Societal issues, Statistics and Headlines).
 
 | Path | What it is |
 |---|---|
@@ -36,7 +36,9 @@ Built so far: stage 1 (email and password sign-up confirmed with an emailed code
 | `README.md` | How to set up Supabase and run the app and checks |
 | `src/app/` | Expo Router screens. Every file is a route; `_layout.tsx` files are navigators. `(app)/` holds the signed-in screens. |
 | `src/lib/` | Supabase client (`supabase.ts`), session and own-profile state (`session.tsx`), error-code messages (`errors.ts`), add-me links (`invite.ts`), photo upload and signed links for private buckets (`images.ts`), post prompts and post photos (`posts.ts`), the `Group` type (`groups.ts`), chat types and `openChat` (`chats.ts`) |
-| `src/components/` | Shared UI (`ui.tsx`, including `Chip`), the profile form and `PostCard` |
+| `src/lib/markdown.ts` | The small Markdown subset (headings, bullets, `[links](https://...)`) the info pages are written in |
+| `src/content/` | Text of the info pages (About, Societal issues, Statistics), copied from the spec. Nevin's writing: edit only when he asks. |
+| `src/components/` | Shared UI (`ui.tsx`, including `Chip`), the profile form, `PostCard` and `InfoText` (renders an info page) |
 | `src/theme.ts` | Colors, corner radius and spacing for the retro theme |
 | `supabase/migrations/` | Database schema, row-level security and functions. Apply in name order. |
 | `supabase/functions/` | Edge Functions (Deno), deployed with the Supabase CLI. Excluded from the app's typecheck and lint. |
