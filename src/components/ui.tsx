@@ -10,7 +10,7 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, spacing } from '../theme';
+import { borderWidth, colors, fonts, radius, shadow, spacing } from '../theme';
 
 export function Screen({ children }: PropsWithChildren) {
   return (
@@ -69,7 +69,8 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         primary ? styles.primary : styles.secondary,
-        (pressed || disabled) && styles.dimmed,
+        pressed && styles.pressed,
+        disabled && styles.dimmed,
       ]}>
       {busy ? (
         <ActivityIndicator color={primary ? colors.accentInk : colors.ink} />
@@ -87,7 +88,7 @@ export function Chip({ label, onPress, selected }: { label: string; onPress: () 
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.chip, selected && styles.primary, pressed && styles.dimmed]}>
+      style={({ pressed }) => [styles.chip, selected && styles.primary, pressed && styles.pressed]}>
       <Text style={[styles.chipText, selected && { color: colors.accentInk }]}>{label}</Text>
     </Pressable>
   );
@@ -96,49 +97,55 @@ export function Chip({ label, onPress, selected }: { label: string; onPress: () 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing, gap: spacing },
-  title: { fontSize: 28, fontWeight: '800', color: colors.ink },
-  body: { fontSize: 16, color: colors.ink, lineHeight: 22 },
+  title: { fontSize: 30, fontFamily: fonts.display, color: colors.ink },
+  body: { fontSize: 16, fontFamily: fonts.regular, color: colors.ink, lineHeight: 22 },
   muted: { color: colors.muted },
-  error: { fontSize: 15, color: colors.danger },
+  error: { fontSize: 15, fontFamily: fonts.bold, color: colors.danger },
   card: {
     backgroundColor: colors.card,
     borderColor: colors.border,
-    borderWidth: 2,
+    borderWidth,
     borderRadius: radius,
     padding: spacing,
     gap: spacing / 2,
+    ...shadow,
   },
   field: { gap: 6 },
-  label: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  label: { fontSize: 14, fontFamily: fonts.heavy, color: colors.ink },
   input: {
     backgroundColor: colors.card,
     borderColor: colors.border,
-    borderWidth: 2,
+    borderWidth,
     borderRadius: radius,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
+    fontFamily: fonts.regular,
     color: colors.ink,
   },
   button: {
     borderRadius: radius,
-    borderWidth: 2,
+    borderWidth,
     borderColor: colors.border,
     paddingVertical: 12,
     paddingHorizontal: 18,
     alignItems: 'center',
+    ...shadow,
   },
   primary: { backgroundColor: colors.accent },
   secondary: { backgroundColor: colors.card },
-  dimmed: { opacity: 0.6 },
-  buttonText: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  // Pressing pushes the button down onto its shadow.
+  pressed: { boxShadow: 'none', transform: [{ translateX: 3 }, { translateY: 3 }] },
+  dimmed: { opacity: 0.5 },
+  buttonText: { fontSize: 16, fontFamily: fonts.heavy, color: colors.ink },
   chip: {
-    borderWidth: 2,
+    borderWidth,
     borderColor: colors.border,
-    borderRadius: radius,
-    backgroundColor: colors.background,
+    borderRadius: 999,
+    backgroundColor: colors.card,
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
+    ...shadow,
   },
-  chipText: { fontSize: 15, color: colors.ink },
+  chipText: { fontSize: 15, fontFamily: fonts.bold, color: colors.ink },
 });

@@ -37,7 +37,7 @@ Built so far: stage 1 (email and password sign-up confirmed with an emailed code
 | `src/app/` | Expo Router screens. Every file is a route; `_layout.tsx` files are navigators. `(app)/` holds the signed-in screens. |
 | `src/lib/` | Supabase client (`supabase.ts`), session and own-profile state (`session.tsx`), error-code messages (`errors.ts`), add-me links (`invite.ts`), photo upload and signed links for private buckets (`images.ts`), post prompts and post photos (`posts.ts`), the `Group` type (`groups.ts`), chat types and `openChat` (`chats.ts`) |
 | `src/components/` | Shared UI (`ui.tsx`, including `Chip`), the profile form and `PostCard` |
-| `src/theme.ts` | Colors, corner radius and spacing for the retro theme |
+| `src/theme.ts` | The retro theme: colors, fonts (Shrikhand for titles, Nunito for text, loaded with `useFonts` in the root layout), corner radius, border width, the hard offset `shadow` and the shared stack header options. Take styles from here or `components/ui.tsx` instead of writing colors or `fontWeight` in screens: custom fonts need `fontFamily: fonts.bold` etc., because `fontWeight` doesn't pick a weight of a loaded font on Android. |
 | `supabase/migrations/` | Database schema, row-level security and functions. Apply in name order. |
 | `supabase/functions/` | Edge Functions (Deno), deployed with the Supabase CLI. Excluded from the app's typecheck and lint. |
 | `tests/db/` | Database tests: run the migrations in PGlite (in-memory Postgres) on top of a stub of Supabase's `auth` and `storage` schemas and roles |

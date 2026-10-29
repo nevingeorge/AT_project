@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { useState } from 'react';
 import { Image, StyleSheet, Text } from 'react-native';
 import type { Post } from '../lib/posts';
-import { colors, radius } from '../theme';
+import { borderWidth, colors, fonts, radius } from '../theme';
 import { Body, Card } from './ui';
 
 export function PostCard({ post, imageUrl, children }: PropsWithChildren<{ post: Post; imageUrl?: string }>) {
@@ -30,6 +30,6 @@ export function PostCard({ post, imageUrl, children }: PropsWithChildren<{ post:
 }
 
 const styles = StyleSheet.create({
-  prompt: { fontSize: 15, fontWeight: '700', fontStyle: 'italic', color: colors.accent },
-  image: { width: '100%', borderRadius: radius / 2, backgroundColor: colors.background },
+  prompt: { fontSize: 15, fontFamily: fonts.heavy, color: colors.link },
+  image: { width: '100%', borderRadius: radius / 2, borderWidth, borderColor: colors.border, backgroundColor: colors.background },
 });
