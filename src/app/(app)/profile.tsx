@@ -13,6 +13,9 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <Body muted>Signed in as {session!.user.email}. Only your connections can see your profile.</Body>
+      {profile!.under_18 && (
+        <Body muted>You are in under-18 mode: you can have up to 150 connections. Only you can see this.</Body>
+      )}
       <ProfileForm
         initial={profile!}
         submitLabel={saved ? 'Saved!' : 'Save'}

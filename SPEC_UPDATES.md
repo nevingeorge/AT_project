@@ -63,3 +63,11 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Removing a connection | Keeps every group all-connected. In each group you both belong to, you leave, unless it's your group, in which case they're removed. Any pending invite that would put the two of you in a group together is dropped. |
 | Posting to a group | A post goes to all your connections or to one group. Members who join later don't see posts made before they joined, and people who leave stop seeing the group's posts. |
 | Deleting a group | Also deletes every post made to it, so those posts never fall back to being shown to all connections. |
+
+### Under-18 mode
+
+| Topic | Decision |
+| --- | --- |
+| Prompts | Under-18 users see their own set of prompts on home. The current ones are placeholders until Nevin writes them. |
+| Telling the user | Your profile says when you're in under-18 mode and that your cap is 150. Nobody else can see it. |
+| Age verification | Not decided yet. Until then an admin sets under-18 mode by hand. |

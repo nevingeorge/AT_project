@@ -7,6 +7,8 @@ export type Profile = {
   username: string;
   display_name: string;
   bio: string;
+  // Under-18 mode: a lower connection cap and different prompts. Only you see it.
+  under_18: boolean;
 };
 
 type SessionState = {
@@ -79,6 +81,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
   );
 }
 
-function fetchProfile(userId: string) {
-  return supabase.from('profiles').select('id, username, display_name, bio').eq('id', userId).maybeSingle();
+async function fetchProfile(userId: string) {
+  const [profile, under18] = await Promise.all([
+    supabase.from('profiles').select('id, username, display_name, bio').eq('id', userId).maybeSingle(),
+    supabase.rpc('am_i_under_18'),
+  ]);
+  const error = profile.error ?? under18.error;
+  if (error || !profile.data) return { data: null, error };
+  return { data: { ...profile.data, under_18: under18.data === true }, error: null };
 }

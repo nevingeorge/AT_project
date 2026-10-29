@@ -14,13 +14,26 @@ export type Post = {
   created_at: string;
 };
 
-// From the spec. Under-18 prompts may differ later.
-export const prompts = [
+// From the spec.
+const adultPrompts = [
   "What's on your mind?",
   "What's something interesting that happened today?",
   "What's something you're grateful about from the last week?",
   "What's something you're looking forward to?",
 ];
+
+// The spec asks for different prompts in under-18 mode. Placeholders until
+// Nevin writes the real ones.
+const under18Prompts = [
+  "What's the best part of your week so far?",
+  "What's something you made or worked on recently?",
+  "What's a song, book or show you'd tell a friend about?",
+  "What's something you're looking forward to?",
+];
+
+export function promptsFor(under18: boolean) {
+  return under18 ? under18Prompts : adultPrompts;
+}
 
 const bucket = 'post-images';
 
