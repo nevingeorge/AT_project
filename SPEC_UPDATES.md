@@ -69,3 +69,16 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Topic | Decision |
 | --- | --- |
 | Passwords | You can sign in with an email and password (Nevin asked for password login). Signing up still uses an emailed code, and you set a password from your profile. The code stays as another way to sign in and is how you get back in if you forget your password; there's no separate reset email. Passwords must be at least 8 characters. |
+
+### Stage 4 build choices (chat)
+
+| Topic | Decision |
+| --- | --- |
+| Who you can message | Any of your connections, one-on-one, and any group you're in. Each group has one group chat. |
+| What a message can be | Text only, up to 2,000 characters. Photos, voice memos and video in chat come later. |
+| Who sees a message | 1:1 messages are seen by the two of you while you're connected. Removing the connection hides the chat from both of you (it comes back if you reconnect). Group messages follow the group post rule: people who join later don't see what was said before they joined, and people who leave stop seeing the chat. Deleting a group deletes its chat. |
+| New messages on home | Home lists only chats with messages you haven't read, as "New messages" and "New group messages", each with how many are new. "All messages" lists every chat, most recent first. A chat counts as read once you open it. |
+| Older messages | A chat shows the last month. "View older messages" shows the rest. |
+| Live updates | New messages appear while a chat is open. Home and the chat list don't update live; they refresh when you come back to them, like posts. No push notifications yet. |
+| Deleting messages | You can delete your own messages (long-press), which removes them for everyone. |
+| Chat history setting | The spec's per-chat retention setting (1 day to indefinitely) comes later. For now messages are kept until deleted. |
