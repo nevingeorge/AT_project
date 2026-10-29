@@ -32,3 +32,12 @@ export function oneMonthAgo() {
   d.setMonth(d.getMonth() - 1);
   return d.toISOString();
 }
+
+// How long a chat keeps its messages, in days (null is forever).
+export const historyOptions: { days: number | null; label: string }[] = [
+  { days: 1, label: '1 day' },
+  { days: 7, label: '1 week' },
+  { days: 30, label: '1 month' },
+  { days: 365, label: '1 year' },
+  { days: null, label: 'Forever' },
+];

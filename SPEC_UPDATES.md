@@ -81,4 +81,12 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Older messages | A chat shows the last month. "View older messages" shows the rest. |
 | Live updates | New messages appear while a chat is open. Home and the chat list don't update live; they refresh when you come back to them, like posts. No push notifications yet. |
 | Deleting messages | You can delete your own messages (long-press), which removes them for everyone. |
-| Chat history setting | The spec's per-chat retention setting (1 day to indefinitely) comes later. For now messages are kept until deleted. |
+| Chat history setting | See "Chat history setting" below. |
+
+### Chat history setting
+
+| Topic | Decision |
+| --- | --- |
+| Options | Each chat keeps its messages for 1 day, 1 week, 1 month, 1 year or forever, as in the spec. Forever is the default. A month is 30 days and a year 365. |
+| What it applies to | The whole chat history, not just new messages: messages older than the setting are deleted for everyone in the chat, including ones sent before it was changed. Shortening it asks first, then deletes older messages straight away. After that, old messages are deleted every 15 minutes, so one can last up to 15 minutes past its time. |
+| Who can change it | In a 1:1 chat, either person. In a group, only the owner, like the group's other settings. Everyone in the chat sees the current setting at the top of the chat. |
