@@ -40,3 +40,13 @@ grant select on storage.buckets to anon, authenticated;
 
 -- Supabase Realtime listens to tables in this publication.
 create publication supabase_realtime;
+
+-- pg_net: records requests instead of sending them. db.ts skips the
+-- migration's "create extension pg_net", which PGlite doesn't have.
+create schema net;
+create table net.requests (id bigint generated always as identity, url text, body jsonb, headers jsonb);
+create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
+  headers jsonb default '{}', timeout_milliseconds int default 5000) returns bigint
+language sql as $$
+  insert into net.requests (url, body, headers) values (url, body, headers) returning id
+$$;

@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Body, Button, ErrorText } from '../../components/ui';
 import { oneMonthAgo, type Message } from '../../lib/chats';
 import { friendlyError } from '../../lib/errors';
+import { setOpenChat } from '../../lib/notifications';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { colors, radius, spacing } from '../../theme';
@@ -55,6 +56,14 @@ export default function ChatScreen() {
     useCallback(() => {
       load();
     }, [load]),
+  );
+
+  // No notifications for this chat while it's on screen.
+  useFocusEffect(
+    useCallback(() => {
+      setOpenChat({ otherId, groupId });
+      return () => setOpenChat(null);
+    }, [otherId, groupId]),
   );
 
   // Reload when someone else sends a message here. Realtime only delivers

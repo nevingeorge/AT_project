@@ -9,7 +9,9 @@ export async function createDb() {
   const db = new PGlite();
   await db.exec(readFileSync(join(__dirname, 'supabase-stub.sql'), 'utf8'));
   for (const file of readdirSync(migrationsDir).sort()) {
-    await db.exec(readFileSync(join(migrationsDir, file), 'utf8'));
+    const sql = readFileSync(join(migrationsDir, file), 'utf8');
+    // PGlite has no pg_net; supabase-stub.sql defines a stand-in.
+    await db.exec(sql.replace(/^create extension if not exists pg_net.*$/m, ''));
   }
   return db;
 }

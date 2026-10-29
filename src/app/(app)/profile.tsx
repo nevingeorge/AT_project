@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ProfileForm } from '../../components/ProfileForm';
 import { Body, Button, ErrorText, Field, Screen } from '../../components/ui';
 import { friendlyError } from '../../lib/errors';
+import { unregisterForPush } from '../../lib/notifications';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 
@@ -36,6 +37,7 @@ export default function ProfileScreen() {
         busy={busy}
         onPress={async () => {
           setBusy(true);
+          await unregisterForPush();
           await supabase.auth.signOut();
         }}
       />
