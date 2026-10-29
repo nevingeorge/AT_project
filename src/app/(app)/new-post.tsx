@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
+import { DrawingPad } from '../../components/Drawing';
 import { VideoClip } from '../../components/PostMedia';
 import { Body, Button, Chip, ErrorText, Field, Screen } from '../../components/ui';
 import { VoiceRecorder } from '../../components/VoiceRecorder';
@@ -15,6 +16,7 @@ import {
   uploadPostImage,
   uploadPostMedia,
   type PostKind,
+  type Stroke,
 } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -34,6 +36,9 @@ export default function NewPost() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [video, setVideo] = useState<Video | null>(null);
   const [voiceMemo, setVoiceMemo] = useState<string | null>(null);
+  const [drawing, setDrawing] = useState<Stroke[]>([]);
+  // The screen doesn't scroll while you draw.
+  const [drawingNow, setDrawingNow] = useState(false);
   const [groups, setGroups] = useState<Group[]>([]);
   // null means all connections.
   const [groupId, setGroupId] = useState<number | null>(null);
@@ -88,6 +93,7 @@ export default function NewPost() {
   function ready() {
     if (kind === 'video') return !!video;
     if (kind === 'voice') return !!voiceMemo;
+    if (kind === 'drawing') return drawing.length > 0;
     return !!body.trim() || photos.length > 0;
   }
 
@@ -103,6 +109,8 @@ export default function NewPost() {
         Object.assign(post, { video_path: await uploadPostMedia(profile!.id, video!.uri, video!.mimeType) });
       } else if (kind === 'voice') {
         Object.assign(post, { audio_path: await uploadPostMedia(profile!.id, voiceMemo!, 'audio/mp4') });
+      } else if (kind === 'drawing') {
+        Object.assign(post, { drawing });
       }
       const { error } = await supabase.from('posts').insert(post);
       if (error) throw error;
@@ -114,7 +122,7 @@ export default function NewPost() {
   }
 
   return (
-    <Screen>
+    <Screen scrollEnabled={!drawingNow}>
       <Body muted>Who should see it? Each of them sees it once.</Body>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip label="All connections" selected={groupId === null} onPress={() => setGroupId(null)} />
@@ -174,6 +182,7 @@ export default function NewPost() {
         </>
       )}
       {kind === 'voice' && <VoiceRecorder uri={voiceMemo} onChange={setVoiceMemo} />}
+      {kind === 'drawing' && <DrawingPad strokes={drawing} onChange={setDrawing} onDrawing={setDrawingNow} />}
       <ErrorText>{error}</ErrorText>
       <Button title="Post" onPress={submit} busy={busy} disabled={!ready()} />
     </Screen>

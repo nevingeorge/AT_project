@@ -2,6 +2,9 @@ import { File } from 'expo-file-system';
 import { signedUrls, uploadImage } from './images';
 import { supabase } from './supabase';
 
+// One line of a drawing, as an SVG path on a 1000x1000 canvas.
+export type Stroke = { c: string; w: number; d: string };
+
 export type Post = {
   id: number;
   // Missing for your own posts.
@@ -16,6 +19,7 @@ export type Post = {
   // Paths in the post-media bucket.
   video_path: string | null;
   audio_path: string | null;
+  drawing: Stroke[] | null;
   created_at: string;
 };
 
@@ -32,6 +36,7 @@ export const postKinds = {
   write: 'Write',
   video: 'Short video',
   voice: 'Voice memo',
+  drawing: 'Drawing',
 };
 export type PostKind = keyof typeof postKinds;
 

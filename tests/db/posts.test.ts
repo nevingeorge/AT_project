@@ -174,3 +174,17 @@ describe('post videos and voice memos', () => {
     ]);
   });
 });
+
+describe('drawings', () => {
+  const draw = (drawing: unknown) =>
+    asUser(db, ana, () =>
+      db.query('insert into public.posts (author_id, drawing) values ($1, $2)', [ana, JSON.stringify(drawing)]),
+    );
+
+  it('are a non-empty list of strokes, up to a size limit', async () => {
+    await draw([{ c: '#000', w: 6, d: 'M1 1L2 2' }]);
+    await expect(draw([])).rejects.toThrow();
+    await expect(draw({ c: '#000' })).rejects.toThrow();
+    await expect(draw([{ c: '#000', w: 6, d: 'L1 1'.repeat(60000) }])).rejects.toThrow();
+  });
+});
