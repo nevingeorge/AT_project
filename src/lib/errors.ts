@@ -21,7 +21,9 @@ const messages: Record<string, string> = {
 
 // Supabase Auth error codes.
 const authMessages: Record<string, string> = {
-  invalid_credentials: "That email and password don't match. No password yet? Use a code.",
+  invalid_credentials: "That email and password don't match. Forgot your password? Email yourself a code.",
+  otp_disabled: "There's no account with that email yet. New here? Create an account.",
+  email_not_confirmed: "You haven't confirmed your email yet. Email yourself a code to finish.",
   weak_password: 'Use at least 8 characters, with lowercase and uppercase letters, a number and a symbol.',
   same_password: "That's already your password.",
   reauthentication_needed: 'Sign out, sign in again with a code, then set your password.',
