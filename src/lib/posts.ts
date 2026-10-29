@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import { signedUrls, uploadImage } from './images';
 import { supabase } from './supabase';
 
@@ -12,6 +13,9 @@ export type Post = {
   // Up to 10 photos, each with a caption ('' for none).
   image_paths: string[];
   image_captions: string[];
+  // Paths in the post-media bucket.
+  video_path: string | null;
+  audio_path: string | null;
   created_at: string;
 };
 
@@ -23,15 +27,45 @@ export const prompts = [
   "What's something you're looking forward to?",
 ];
 
+// What you can make, as offered on home and in the new post screen.
+export const postKinds = {
+  write: 'Write',
+  video: 'Short video',
+  voice: 'Voice memo',
+};
+export type PostKind = keyof typeof postKinds;
+
 export const maxPhotos = 10;
+// Limits for storage and cost, not addiction; see SPEC_UPDATES.md.
+export const maxVideoSeconds = 60;
+export const maxVideoBytes = 25 * 1024 * 1024;
+export const maxVoiceMemoSeconds = 5 * 60;
 
 const imageBucket = 'post-images';
+const mediaBucket = 'post-media';
 
 export const uploadPostImage = (userId: string, photo: { uri: string; width: number }) =>
   uploadImage(imageBucket, userId, photo);
 
-// Signed links for the photos in these posts, by path.
-export const signedPostUrls = (posts: Post[]) => signedUrls(imageBucket, posts.flatMap((p) => p.image_paths));
+// Uploads a video (mp4 or mov) or voice memo (m4a) to your folder.
+export async function uploadPostMedia(userId: string, uri: string, contentType: string) {
+  const extension = { 'video/quicktime': 'mov', 'video/mp4': 'mp4', 'audio/mp4': 'm4a' }[contentType];
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+  const { error } = await supabase.storage
+    .from(mediaBucket)
+    .upload(path, await new File(uri).arrayBuffer(), { contentType });
+  if (error) throw error;
+  return path;
+}
+
+// Signed links for the files in these posts, by path.
+export async function signedPostUrls(posts: Post[]) {
+  const [images, media] = await Promise.all([
+    signedUrls(imageBucket, posts.flatMap((p) => p.image_paths)),
+    signedUrls(mediaBucket, posts.flatMap((p) => [p.video_path, p.audio_path])),
+  ]);
+  return { ...images, ...media };
+}
 
 // The database queues the post's files for deletion.
 export async function deletePost(post: Post) {

@@ -2,21 +2,38 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
+import { VideoClip } from '../../components/PostMedia';
 import { Body, Button, Chip, ErrorText, Field, Screen } from '../../components/ui';
+import { VoiceRecorder } from '../../components/VoiceRecorder';
 import { friendlyError } from '../../lib/errors';
 import type { Group } from '../../lib/groups';
-import { maxPhotos, uploadPostImage } from '../../lib/posts';
+import {
+  maxPhotos,
+  maxVideoBytes,
+  maxVideoSeconds,
+  postKinds,
+  uploadPostImage,
+  uploadPostMedia,
+  type PostKind,
+} from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { radius } from '../../theme';
 
 type Photo = { uri: string; width: number; height: number; caption: string };
+type Video = { uri: string; mimeType: string };
 
 export default function NewPost() {
   const { profile } = useSession();
-  const { prompt } = useLocalSearchParams<{ prompt?: string }>();
+  const params = useLocalSearchParams<{ prompt?: string; kind?: PostKind }>();
+  const prompt = params.prompt;
+  const [kind, setKind] = useState<PostKind>(params.kind ?? 'write');
   const [body, setBody] = useState('');
+  // Each kind keeps what you made, in case you switch back; only the chosen
+  // kind's is posted.
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [video, setVideo] = useState<Video | null>(null);
+  const [voiceMemo, setVoiceMemo] = useState<string | null>(null);
   const [groups, setGroups] = useState<Group[]>([]);
   // null means all connections.
   const [groupId, setGroupId] = useState<number | null>(null);
@@ -44,22 +61,50 @@ export default function NewPost() {
     }
   }
 
+  async function pickVideo() {
+    setError('');
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: 'videos',
+      // Lets you trim it to the limit on iOS.
+      allowsEditing: true,
+      videoMaxDuration: maxVideoSeconds,
+      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
+    });
+    if (result.canceled) return;
+    const asset = result.assets[0];
+    // A little leeway: trimming can land just past the limit.
+    if ((asset.duration ?? 0) > (maxVideoSeconds + 1) * 1000) {
+      setError(`Videos can be up to ${maxVideoSeconds} seconds. Trim it and try again.`);
+    } else if ((asset.fileSize ?? 0) > maxVideoBytes) {
+      setError('That video is too big (the limit is 25 MB). Try a shorter one.');
+    } else {
+      setVideo({ uri: asset.uri, mimeType: asset.mimeType === 'video/quicktime' ? 'video/quicktime' : 'video/mp4' });
+    }
+  }
+
   const updatePhoto = (index: number, change: Partial<Photo> | null) =>
     setPhotos(photos.flatMap((p, i) => (i !== index ? [p] : change ? [{ ...p, ...change }] : [])));
+
+  function ready() {
+    if (kind === 'video') return !!video;
+    if (kind === 'voice') return !!voiceMemo;
+    return !!body.trim() || photos.length > 0;
+  }
 
   async function submit() {
     setBusy(true);
     setError('');
     try {
-      const imagePaths = await Promise.all(photos.map((p) => uploadPostImage(profile!.id, p)));
-      const { error } = await supabase.from('posts').insert({
-        author_id: profile!.id,
-        group_id: groupId,
-        prompt: prompt ?? null,
-        body: body.trim(),
-        image_paths: imagePaths,
-        image_captions: photos.map((p) => p.caption.trim()),
-      });
+      const post = { author_id: profile!.id, group_id: groupId, prompt: prompt ?? null, body: body.trim() };
+      if (kind === 'write') {
+        const imagePaths = await Promise.all(photos.map((p) => uploadPostImage(profile!.id, p)));
+        Object.assign(post, { image_paths: imagePaths, image_captions: photos.map((p) => p.caption.trim()) });
+      } else if (kind === 'video') {
+        Object.assign(post, { video_path: await uploadPostMedia(profile!.id, video!.uri, video!.mimeType) });
+      } else if (kind === 'voice') {
+        Object.assign(post, { audio_path: await uploadPostMedia(profile!.id, voiceMemo!, 'audio/mp4') });
+      }
+      const { error } = await supabase.from('posts').insert(post);
       if (error) throw error;
       router.back();
     } catch (e) {
@@ -82,8 +127,13 @@ export default function NewPost() {
           />
         ))}
       </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(Object.keys(postKinds) as PostKind[]).map((k) => (
+          <Chip key={k} label={postKinds[k]} selected={kind === k} onPress={() => setKind(k)} />
+        ))}
+      </View>
       <Field
-        label={prompt ?? 'Write anything'}
+        label={prompt ?? (kind === 'write' ? 'Write anything' : 'Add some words (optional)')}
         value={body}
         onChangeText={setBody}
         multiline
@@ -91,26 +141,41 @@ export default function NewPost() {
         placeholder="Share what's going on"
         style={{ minHeight: 120, textAlignVertical: 'top' }}
       />
-      {photos.map((photo, i) => (
-        <View key={photo.uri} style={{ gap: 8 }}>
-          <Image
-            source={{ uri: photo.uri }}
-            style={{ width: '100%', aspectRatio: photo.width / photo.height || 4 / 3, borderRadius: radius / 2 }}
-          />
-          <Field
-            label={`Caption for photo ${i + 1} (optional)`}
-            value={photo.caption}
-            onChangeText={(caption) => updatePhoto(i, { caption })}
-            maxLength={300}
-          />
-          <Button title="Remove photo" variant="secondary" onPress={() => updatePhoto(i, null)} />
-        </View>
-      ))}
-      {photos.length < maxPhotos && (
-        <Button title={photos.length ? 'Add more photos' : 'Add photos'} variant="secondary" onPress={pickPhotos} />
+      {kind === 'write' && (
+        <>
+          {photos.map((photo, i) => (
+            <View key={photo.uri} style={{ gap: 8 }}>
+              <Image
+                source={{ uri: photo.uri }}
+                style={{ width: '100%', aspectRatio: photo.width / photo.height || 4 / 3, borderRadius: radius / 2 }}
+              />
+              <Field
+                label={`Caption for photo ${i + 1} (optional)`}
+                value={photo.caption}
+                onChangeText={(caption) => updatePhoto(i, { caption })}
+                maxLength={300}
+              />
+              <Button title="Remove photo" variant="secondary" onPress={() => updatePhoto(i, null)} />
+            </View>
+          ))}
+          {photos.length < maxPhotos && (
+            <Button title={photos.length ? 'Add more photos' : 'Add photos'} variant="secondary" onPress={pickPhotos} />
+          )}
+        </>
       )}
+      {kind === 'video' && (
+        <>
+          {video && <VideoClip key={video.uri} uri={video.uri} />}
+          <Button
+            title={video ? 'Choose a different video' : `Choose a video (up to ${maxVideoSeconds} seconds)`}
+            variant="secondary"
+            onPress={pickVideo}
+          />
+        </>
+      )}
+      {kind === 'voice' && <VoiceRecorder uri={voiceMemo} onChange={setVoiceMemo} />}
       <ErrorText>{error}</ErrorText>
-      <Button title="Post" onPress={submit} busy={busy} disabled={!body.trim() && photos.length === 0} />
+      <Button title="Post" onPress={submit} busy={busy} disabled={!ready()} />
     </Screen>
   );
 }

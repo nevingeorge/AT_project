@@ -7,7 +7,7 @@ import { Body, Button, Card, Chip, ErrorText, Title } from '../../components/ui'
 import { openChat, type Chat } from '../../lib/chats';
 import { friendlyError } from '../../lib/errors';
 import type { Group } from '../../lib/groups';
-import { prompts, signedPostUrls, type Post } from '../../lib/posts';
+import { postKinds, prompts, signedPostUrls, type Post, type PostKind } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { colors, spacing } from '../../theme';
@@ -83,6 +83,14 @@ export default function Home() {
             <Chip key={prompt} label={prompt} onPress={() => router.push({ pathname: '/new-post', params: { prompt } })} />
           ))}
           <Chip label="Write freely" onPress={() => router.push('/new-post')} />
+        </View>
+        <Body muted>Or share something else:</Body>
+        <View style={styles.chips}>
+          {(Object.keys(postKinds) as PostKind[])
+            .filter((kind) => kind !== 'write')
+            .map((kind) => (
+              <Chip key={kind} label={postKinds[kind]} onPress={() => router.push({ pathname: '/new-post', params: { kind } })} />
+            ))}
         </View>
       </Card>
       <NewMessages title="New messages" chats={newChats.filter((c) => !c.group_id)} />

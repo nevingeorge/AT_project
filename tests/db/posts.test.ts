@@ -140,3 +140,37 @@ describe('post images', () => {
     ]);
   });
 });
+
+describe('post videos and voice memos', () => {
+  const visibleMedia = async (as: string) => {
+    const { rows } = await asUser(db, as, () =>
+      db.query<{ name: string }>("select name from storage.objects where bucket_id = 'post-media' order by name"),
+    );
+    return rows.map((r) => r.name);
+  };
+  const postMedia = (as: string, column: 'video_path' | 'audio_path', path: string) =>
+    asUser(db, as, () => db.query(`insert into public.posts (author_id, ${column}) values ($1, $2)`, [as, path]));
+
+  it('are visible to people who can see the post, and queued for deletion with it', async () => {
+    await connect(ana, ben);
+    for (const name of [`${ana}/v.mp4`, `${ana}/a.m4a`]) {
+      await asUser(db, ana, () =>
+        db.query("insert into storage.objects (bucket_id, name) values ('post-media', $1)", [name]),
+      );
+    }
+    expect(await visibleMedia(ben)).toEqual([]);
+
+    await postMedia(ana, 'video_path', `${ana}/v.mp4`);
+    await postMedia(ana, 'audio_path', `${ana}/a.m4a`);
+    await expect(postMedia(ana, 'video_path', `${ben}/v.mp4`)).rejects.toThrow();
+    expect(await visibleMedia(ben)).toEqual([`${ana}/a.m4a`, `${ana}/v.mp4`]);
+    expect(await visibleMedia(cat)).toEqual([]);
+
+    await asUser(db, ana, () => db.query('delete from public.posts'));
+    const { rows } = await db.query('select bucket, path from public.storage_cleanup order by path');
+    expect(rows).toEqual([
+      { bucket: 'post-media', path: `${ana}/a.m4a` },
+      { bucket: 'post-media', path: `${ana}/v.mp4` },
+    ]);
+  });
+});

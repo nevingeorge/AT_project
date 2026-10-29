@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../lib/posts';
 import { colors, radius } from '../theme';
+import { VideoClip, VoiceMemo } from './PostMedia';
 import { Body, Card } from './ui';
 
 // urls: signed links for the post's files, by path.
@@ -23,6 +24,8 @@ export function PostCard({ post, urls, children }: PropsWithChildren<{ post: Pos
           {post.image_captions[i] ? <Body muted>{post.image_captions[i]}</Body> : null}
         </View>
       ))}
+      {post.video_path && urls[post.video_path] ? <VideoClip uri={urls[post.video_path]} /> : null}
+      {post.audio_path && urls[post.audio_path] ? <VoiceMemo uri={urls[post.audio_path]} /> : null}
       {children}
     </Card>
   );
