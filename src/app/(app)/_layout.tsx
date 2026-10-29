@@ -17,6 +17,8 @@ export default function AppLayout() {
       <Stack.Screen name="connections" options={{ title: 'Connections' }} />
       <Stack.Screen name="groups" options={{ title: 'Groups' }} />
       <Stack.Screen name="group/[id]" options={{ title: 'Group' }} />
+      <Stack.Screen name="chat" options={{ title: 'Chat' }} />
+      <Stack.Screen name="messages" options={{ title: 'Messages' }} />
       <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
       <Stack.Screen name="my-posts" options={{ title: 'Your posts' }} />
       <Stack.Screen name="about" options={{ title: 'About' }} />

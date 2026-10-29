@@ -37,3 +37,6 @@ $$;
 grant usage on schema storage to anon, authenticated;
 grant all on storage.objects to anon, authenticated;
 grant select on storage.buckets to anon, authenticated;
+
+-- Supabase Realtime listens to tables in this publication.
+create publication supabase_realtime;

@@ -1,9 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, FlatList, StyleSheet, Text, View, type FlatListProps } from 'react-native';
+import { AppState, FlatList, Pressable, StyleSheet, Text, View, type FlatListProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PostCard } from '../../components/PostCard';
 import { Body, Button, Card, Chip, ErrorText, Title } from '../../components/ui';
+import { openChat, type Chat } from '../../lib/chats';
 import { friendlyError } from '../../lib/errors';
 import type { Group } from '../../lib/groups';
 import { prompts, signedImageUrls, type Post } from '../../lib/posts';
@@ -11,11 +12,13 @@ import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { colors, spacing } from '../../theme';
 
-// The one home screen: create a post, then the posts you haven't seen yet,
-// then everything else. Messages come in a later stage.
+// The one home screen: create a post, then chats with new messages, then the
+// posts you haven't seen yet, then everything else.
 export default function Home() {
   const { profile } = useSession();
   const [posts, setPosts] = useState<Post[] | null>(null);
+  // Chats with messages you haven't read.
+  const [newChats, setNewChats] = useState<Chat[]>([]);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [requests, setRequests] = useState(0);
   // Group invitations to you plus invites waiting on your approval.
@@ -23,18 +26,20 @@ export default function Home() {
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [unseen, connections, groups, invites] = await Promise.all([
+    const [unseen, connections, groups, invites, chats] = await Promise.all([
       supabase.rpc('unseen_posts'),
       supabase.rpc('list_connections'),
       supabase.rpc('list_groups'),
       supabase.rpc('my_group_invites'),
+      supabase.rpc('list_chats'),
     ]);
-    const failed = unseen.error ?? connections.error ?? groups.error ?? invites.error;
+    const failed = unseen.error ?? connections.error ?? groups.error ?? invites.error ?? chats.error;
     if (failed) {
       setError(friendlyError(failed));
       return;
     }
     setError('');
+    setNewChats((chats.data as Chat[]).filter((c) => c.unread > 0));
     setPosts(unseen.data);
     setImageUrls(await signedImageUrls(unseen.data));
     setGroupActions(
@@ -79,6 +84,8 @@ export default function Home() {
           <Chip label="Write freely" onPress={() => router.push('/new-post')} />
         </View>
       </Card>
+      <NewMessages title="New messages" chats={newChats.filter((c) => !c.group_id)} />
+      <NewMessages title="New group messages" chats={newChats.filter((c) => c.group_id)} />
       <ErrorText>{error}</ErrorText>
     </View>
   );
@@ -96,6 +103,7 @@ export default function Home() {
         variant="secondary"
         onPress={() => router.push('/groups')}
       />
+      <Button title="All messages" variant="secondary" onPress={() => router.push('/messages')} />
       <Button title="About" variant="secondary" onPress={() => router.push('/about')} />
     </View>
   );
@@ -113,6 +121,24 @@ export default function Home() {
         onViewableItemsChanged={onViewableItemsChanged}
       />
     </SafeAreaView>
+  );
+}
+
+function NewMessages({ title, chats }: { title: string; chats: Chat[] }) {
+  if (chats.length === 0) return null;
+  return (
+    <Card>
+      <Text style={styles.cardTitle}>{title}</Text>
+      {chats.map((c) => (
+        <Pressable key={c.group_id ?? c.other_id} accessibilityRole="button" onPress={() => openChat(c)}>
+          {({ pressed }) => (
+            <Body muted={pressed}>
+              {c.name}: {c.unread} new {c.unread === 1 ? 'message' : 'messages'}
+            </Body>
+          )}
+        </Pressable>
+      ))}
+    </Card>
   );
 }
 
