@@ -3,14 +3,16 @@
 -- Photos live in a private chat-images bucket, one folder per sender, like
 -- post photos. You can view a photo if you can see a message that uses it
 -- (or it's yours).
+--
+-- Safe to run again if an earlier run stopped partway.
 
-alter table public.messages add column image_path text unique;
-alter table public.messages drop constraint messages_body_check;
+alter table public.messages add column if not exists image_path text unique;
+alter table public.messages drop constraint if exists messages_body_check;
 alter table public.messages add constraint messages_body_check
   check (char_length(body) <= 2000 and (body <> '' or image_path is not null));
 grant insert (image_path) on public.messages to authenticated;
 
-drop policy messages_insert on public.messages;
+drop policy if exists messages_insert on public.messages;
 create policy messages_insert on public.messages for insert to authenticated with check (
   sender_id = (select auth.uid())
   and public.can_send_message(recipient_id, group_id)
@@ -18,7 +20,7 @@ create policy messages_insert on public.messages for insert to authenticated wit
 );
 
 -- Same as stage 4, plus the photo.
-drop function public.chat_messages(uuid, bigint, timestamptz);
+drop function if exists public.chat_messages(uuid, bigint, timestamptz);
 create function public.chat_messages(other_id uuid, group_id bigint, since timestamptz default null)
 returns table (id bigint, sender_id uuid, sender_name text, body text, image_path text, created_at timestamptz)
 language sql stable security definer set search_path = '' as $$
@@ -39,7 +41,12 @@ revoke execute on function public.chat_messages(uuid, bigint, timestamptz) from 
 grant execute on function public.chat_messages(uuid, bigint, timestamptz) to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('chat-images', 'chat-images', false, 5242880, array['image/jpeg']);
+values ('chat-images', 'chat-images', false, 5242880, array['image/jpeg'])
+on conflict (id) do nothing;
+
+drop policy if exists chat_images_insert on storage.objects;
+drop policy if exists chat_images_select on storage.objects;
+drop policy if exists chat_images_delete on storage.objects;
 
 create policy chat_images_insert on storage.objects for insert to authenticated with check (
   bucket_id = 'chat-images' and (storage.foldername(name))[1] = (select auth.uid())::text
