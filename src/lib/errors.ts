@@ -17,6 +17,8 @@ const messages: Record<string, string> = {
   join_cap_reached: 'Joining would put someone over their connection limit.',
   already_in_group: "They're already in this group.",
   owner_cannot_leave: "You can't leave your own group, but you can delete it.",
+  not_allowed: 'Only the group owner can change that.',
+  invalid_history: 'Pick one of the options.',
 };
 
 // Supabase Auth error codes.
