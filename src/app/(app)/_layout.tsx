@@ -1,9 +1,16 @@
 import { router, Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, Text } from 'react-native';
+import { registerForPush, useNotificationTaps } from '../../lib/notifications';
 import { useSession } from '../../lib/session';
 import { colors } from '../../theme';
 
 export default function AppLayout() {
+  useNotificationTaps();
+  useEffect(() => {
+    registerForPush();
+  }, []);
+
   return (
     <Stack
       screenOptions={{
