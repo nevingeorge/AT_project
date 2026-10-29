@@ -1,9 +1,11 @@
+import * as ImagePicker from 'expo-image-picker';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,7 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Body, Button, ErrorText } from '../../components/ui';
-import { oneMonthAgo, type Message } from '../../lib/chats';
+import { deleteMessage, oneMonthAgo, signedChatImageUrls, uploadChatImage, type Message } from '../../lib/chats';
 import { friendlyError } from '../../lib/errors';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -31,7 +33,9 @@ export default function ChatScreen() {
   const headerHeight = useHeaderHeight();
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [showOlder, setShowOlder] = useState(false);
+  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [text, setText] = useState('');
+  const [photo, setPhoto] = useState<{ uri: string; width: number; height: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -45,6 +49,7 @@ export default function ChatScreen() {
       setError(friendlyError(error));
       return;
     }
+    setImageUrls(await signedChatImageUrls(data));
     setMessages(data);
     if (data.length > 0) {
       await supabase.rpc('mark_chat_read', { other_id: otherId, group_id: groupId, up_to: data[data.length - 1].id });
@@ -80,16 +85,31 @@ export default function ChatScreen() {
     };
   }, [groupId, otherId, profile, load]);
 
+  async function pickPhoto() {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 1 });
+    if (!result.canceled) setPhoto(result.assets[0]);
+  }
+
   async function send() {
     setBusy(true);
-    const { error } = await supabase
-      .from('messages')
-      .insert({ sender_id: profile!.id, recipient_id: otherId, group_id: groupId, body: text.trim() });
+    setError('');
+    try {
+      const imagePath = photo ? await uploadChatImage(profile!.id, photo) : null;
+      const { error } = await supabase.from('messages').insert({
+        sender_id: profile!.id,
+        recipient_id: otherId,
+        group_id: groupId,
+        body: text.trim(),
+        image_path: imagePath,
+      });
+      if (error) throw error;
+      setText('');
+      setPhoto(null);
+      await load();
+    } catch (e) {
+      setError(friendlyError(e as { message?: string }));
+    }
     setBusy(false);
-    setError(friendlyError(error));
-    if (error) return;
-    setText('');
-    await load();
   }
 
   function confirmDelete(message: Message) {
@@ -99,8 +119,11 @@ export default function ChatScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          const { error } = await supabase.from('messages').delete().eq('id', message.id);
-          setError(friendlyError(error));
+          try {
+            await deleteMessage(message);
+          } catch (e) {
+            setError(friendlyError(e as { message?: string }));
+          }
           await load();
         },
       },
@@ -134,7 +157,13 @@ export default function ChatScreen() {
           keyExtractor={(m) => String(m.id)}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
-            <Bubble message={item} mine={item.sender_id === profile!.id} showName={!!groupId} onLongPress={confirmDelete} />
+            <Bubble
+              message={item}
+              imageUrl={item.image_path ? imageUrls[item.image_path] : undefined}
+              mine={item.sender_id === profile!.id}
+              showName={!!groupId}
+              onLongPress={confirmDelete}
+            />
           )}
           // The footer of an inverted list is at the top.
           ListFooterComponent={
@@ -151,7 +180,14 @@ export default function ChatScreen() {
           }
         />
         <ErrorText>{error}</ErrorText>
+        {photo && (
+          <View style={styles.preview}>
+            <Image source={{ uri: photo.uri }} style={styles.previewImage} />
+            <Button title="Remove photo" variant="secondary" onPress={() => setPhoto(null)} />
+          </View>
+        )}
         <View style={styles.composer}>
+          <Button title="Photo" variant="secondary" onPress={pickPhoto} />
           <TextInput
             style={styles.input}
             value={text}
@@ -161,7 +197,7 @@ export default function ChatScreen() {
             multiline
             maxLength={2000}
           />
-          <Button title="Send" onPress={send} busy={busy} disabled={!text.trim()} />
+          <Button title="Send" onPress={send} busy={busy} disabled={!text.trim() && !photo} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -170,22 +206,32 @@ export default function ChatScreen() {
 
 function Bubble({
   message,
+  imageUrl,
   mine,
   showName,
   onLongPress,
 }: {
   message: Message;
+  imageUrl?: string;
   mine: boolean;
   showName: boolean;
   onLongPress: (m: Message) => void;
 }) {
+  const [aspectRatio, setAspectRatio] = useState(4 / 3);
   const when = new Date(message.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
   return (
     <Pressable
       onLongPress={mine ? () => onLongPress(message) : undefined}
       style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
       {showName && !mine ? <Text style={styles.name}>{message.sender_name}</Text> : null}
-      <Text style={[styles.body, mine && { color: colors.accentInk }]}>{message.body}</Text>
+      {imageUrl ? (
+        <Image
+          source={{ uri: imageUrl }}
+          style={[styles.image, { aspectRatio }]}
+          onLoad={(e) => setAspectRatio(e.nativeEvent.source.width / e.nativeEvent.source.height)}
+        />
+      ) : null}
+      {message.body ? <Text style={[styles.body, mine && { color: colors.accentInk }]}>{message.body}</Text> : null}
       <Text style={[styles.when, mine && { color: colors.accentInk }]}>{when}</Text>
     </Pressable>
   );
@@ -199,6 +245,9 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '80%', borderWidth: 2, borderColor: colors.border, borderRadius: radius, padding: 10, gap: 2 },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.accent },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.card },
+  image: { width: 240, borderRadius: radius / 2, backgroundColor: colors.background },
+  preview: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing },
+  previewImage: { width: 64, height: 64, borderRadius: radius / 2 },
   name: { fontSize: 13, fontWeight: '700', color: colors.muted },
   body: { fontSize: 16, color: colors.ink, lineHeight: 22 },
   when: { fontSize: 12, color: colors.muted },

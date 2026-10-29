@@ -147,3 +147,46 @@ describe('unread', () => {
     expect(rows.map((r) => r.name)).toEqual(['ben', 'cat', 'Close friends', 'Family']);
   });
 });
+
+describe('chat photos', () => {
+  const upload = (as: string, name: string) =>
+    asUser(db, as, () => db.query("insert into storage.objects (bucket_id, name) values ('chat-images', $1)", [name]));
+  const sendPhoto = (as: string, to: { user?: string; group?: number }, path: string) =>
+    asUser(db, as, () =>
+      db.query('insert into public.messages (sender_id, recipient_id, group_id, body, image_path) values ($1, $2, $3, $4, $5)', [
+        as,
+        to.user ?? null,
+        to.group ?? null,
+        '',
+        path,
+      ]),
+    );
+  const visible = async (as: string) => {
+    const { rows } = await asUser(db, as, () => db.query<{ name: string }>('select name from storage.objects'));
+    return rows.map((r) => r.name);
+  };
+
+  it('can be sent without text, only from your own folder', async () => {
+    await connect(ana, ben);
+    await sendPhoto(ana, { user: ben }, `${ana}/a.jpg`);
+    await expect(sendPhoto(ana, { user: ben }, `${ben}/b.jpg`)).rejects.toThrow('row-level security');
+    await expect(send(ana, { user: ben }, '')).rejects.toThrow('messages_body_check');
+    const { rows } = await rpc<{ image_path: string }>(ben, 'chat_messages', [ana, null]);
+    expect(rows.map((r) => r.image_path)).toEqual([`${ana}/a.jpg`]);
+  });
+
+  it('are seen only by people who can see the message', async () => {
+    await connect(ana, ben);
+    const trip = await group(cat);
+    await upload(ana, `${ana}/direct.jpg`);
+    await upload(ana, `${ana}/group.jpg`);
+    await expect(upload(ana, `${ben}/x.jpg`)).rejects.toThrow('row-level security');
+    expect(await visible(ben)).toEqual([]); // not sent yet
+
+    await sendPhoto(ana, { user: ben }, `${ana}/direct.jpg`);
+    await sendPhoto(ana, { group: trip }, `${ana}/group.jpg`);
+    expect(await visible(ana)).toEqual([`${ana}/direct.jpg`, `${ana}/group.jpg`]);
+    expect(await visible(ben)).toEqual([`${ana}/direct.jpg`]);
+    expect(await visible(cat)).toEqual([`${ana}/group.jpg`]);
+  });
+});

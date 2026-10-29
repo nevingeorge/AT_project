@@ -13,7 +13,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 - The home screen: create a post (answer a prompt or write freely, optionally with a photo), see your connections' posts you haven't seen yet, then "Nothing else to see here!".
 - See and delete your own posts from your profile.
 - Groups of up to 30 people who are all connected to each other. Everyone starts with "Close friends" and "Family". Any member can invite a connection, who joins once they say yes and every member approves. Post to one group instead of all your connections.
-- Chat: text messages with any connection, and a group chat for each group. Home shows chats with new messages; chats show the last month, with older messages a tap away.
+- Chat: text and photo messages with any connection, and a group chat for each group. Home shows chats with new messages; chats show the last month, with older messages a tap away.
 
 ## Run it
 

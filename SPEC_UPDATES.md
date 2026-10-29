@@ -82,3 +82,9 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Live updates | New messages appear while a chat is open. Home and the chat list don't update live; they refresh when you come back to them, like posts. No push notifications yet. |
 | Deleting messages | You can delete your own messages (long-press), which removes them for everyone. |
 | Chat history setting | The spec's per-chat retention setting (1 day to indefinitely) comes later. For now messages are kept until deleted. |
+
+### Photos in chat
+
+| Topic | Decision |
+| --- | --- |
+| Photos in chat | A message can have one photo, with or without text. Photos are shrunk to 1600 pixels wide, like post photos, and only people who can see the message can see the photo. Deleting the message deletes the photo. Voice memos and video in chat come later. |
