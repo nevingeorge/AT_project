@@ -74,7 +74,7 @@ function PasswordForm() {
         autoComplete="new-password"
         textContentType="newPassword"
         secureTextEntry
-        placeholder="At least 8 characters"
+        placeholder="8+ characters: Aa, 1 and a symbol"
       />
       <ErrorText>{error}</ErrorText>
       {message ? <Body muted>{message}</Body> : null}

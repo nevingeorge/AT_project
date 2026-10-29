@@ -22,7 +22,7 @@ const messages: Record<string, string> = {
 // Supabase Auth error codes.
 const authMessages: Record<string, string> = {
   invalid_credentials: "That email and password don't match. No password yet? Use a code.",
-  weak_password: 'Use a longer password: at least 8 characters.',
+  weak_password: 'Use at least 8 characters, with lowercase and uppercase letters, a number and a symbol.',
   same_password: "That's already your password.",
   reauthentication_needed: 'Sign out, sign in again with a code, then set your password.',
 };
