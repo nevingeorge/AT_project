@@ -68,7 +68,7 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 
 | Topic | Decision |
 | --- | --- |
-| Passwords | You can sign in with an email and password (Nevin asked for password login). Signing up still uses an emailed code, and you set a password from your profile. The code stays as another way to sign in and is how you get back in if you forget your password; there's no separate reset email. Passwords must be at least 8 characters. |
+| Passwords | You sign up with an email and a password, then confirm the email with a code sent to it (Nevin asked for passwords at sign-up). You sign in with your password. An emailed code also signs in existing accounts, which is how you get back in if you forget your password, then you change it on your profile; there's no separate reset email. Passwords need at least 8 characters, with lowercase and uppercase letters, a number and a symbol. |
 
 ### Stage 4 build choices (chat)
 
