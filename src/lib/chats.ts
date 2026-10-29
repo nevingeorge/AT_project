@@ -1,4 +1,6 @@
 import { router } from 'expo-router';
+import { signedUrls, uploadImage } from './images';
+import { supabase } from './supabase';
 
 // A chat with one connection (other_id) or a group (group_id), as returned
 // by list_chats().
@@ -16,6 +18,8 @@ export type Message = {
   sender_id: string;
   sender_name: string;
   body: string;
+  // Path in the chat-images bucket: "<sender_id>/<file>".
+  image_path: string | null;
   created_at: string;
 };
 
@@ -41,3 +45,16 @@ export const historyOptions: { days: number | null; label: string }[] = [
   { days: 365, label: '1 year' },
   { days: null, label: 'Forever' },
 ];
+
+const bucket = 'chat-images';
+
+export const uploadChatImage = (userId: string, photo: { uri: string; width: number }) =>
+  uploadImage(bucket, userId, photo);
+
+export const signedChatImageUrls = (messages: Message[]) => signedUrls(bucket, messages.map((m) => m.image_path));
+
+export async function deleteMessage(message: Message) {
+  const { error } = await supabase.from('messages').delete().eq('id', message.id);
+  if (error) throw error;
+  if (message.image_path) await supabase.storage.from(bucket).remove([message.image_path]);
+}

@@ -90,3 +90,9 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Options | Each chat keeps its messages for 1 day, 1 week, 1 month, 1 year or forever, as in the spec. Forever is the default. A month is 30 days and a year 365. |
 | What it applies to | The whole chat history, not just new messages: messages older than the setting are deleted for everyone in the chat, including ones sent before it was changed. Shortening it asks first, then deletes older messages straight away. After that, old messages are deleted every 15 minutes, so one can last up to 15 minutes past its time. |
 | Who can change it | In a 1:1 chat, either person. In a group, only the owner, like the group's other settings. Everyone in the chat sees the current setting at the top of the chat. |
+
+### Photos in chat
+
+| Topic | Decision |
+| --- | --- |
+| Photos in chat | A message can have one photo, with or without text. Photos are shrunk to 1600 pixels wide, like post photos, and only people who can see the message can see the photo. Deleting the message deletes the photo. Voice memos and video in chat come later. |

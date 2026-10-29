@@ -13,7 +13,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 - The home screen: create a post (answer a prompt or write freely, optionally with a photo), see your connections' posts you haven't seen yet, then "Nothing else to see here!".
 - See and delete your own posts from your profile.
 - Groups of up to 30 people who are all connected to each other. Everyone starts with "Close friends" and "Family". Any member can invite a connection, who joins once they say yes and every member approves. Post to one group instead of all your connections.
-- Chat: text messages with any connection, and a group chat for each group. Home shows chats with new messages; chats show the last month, with older messages a tap away.
+- Chat: text and photo messages with any connection, and a group chat for each group. Home shows chats with new messages; chats show the last month, with older messages a tap away.
 
 ## Run it
 
@@ -24,6 +24,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 3. Set up custom SMTP in **Authentication > Emails > SMTP Settings**. Supabase won't let you edit email templates without it, and its built-in sender only allows a few emails an hour. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Until you verify a domain in Resend, use sender `onboarding@resend.dev`, which only delivers to your own Resend account email.
 4. In **Authentication > Email Templates**, edit both **Confirm signup** and **Magic Link** so the email shows the code, e.g. `Your code is {{ .Token }}`. Keep **Confirm email** on (in **Sign In / Providers > Email**) so new accounts get a code.
 5. In **Authentication > Sign In / Providers > Email**, set **Minimum password length** to 8 and **Password requirements** to lowercase, uppercase letters, digits and symbols (the app's hints assume both). Turn **Require current password when updating** off: someone who forgot their password signs in with a code and sets a new one without the old one. **Secure password change** can stay on; the app then asks people to sign in again with a code if their session is over a day old.
+6. Deploy the Edge Function that deletes photos of deleted chat messages: install the [Supabase CLI](https://supabase.com/docs/guides/cli), run `supabase login`, then `supabase functions deploy clean-storage --no-verify-jwt --project-ref <your project ref>`. Then in **Integrations > Cron**, add a job that runs every 15 minutes (`*/15 * * * *`), type **Supabase Edge Function**, function `clean-storage`. Supabase doesn't let SQL delete files, so deleted messages queue their photos in `storage_cleanup` and this function deletes them. It only ever deletes files already queued, so it's safe for it to skip the sign-in check.
 
 ### 2. Run the app
 
