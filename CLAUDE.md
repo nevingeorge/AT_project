@@ -25,7 +25,7 @@ Core rules from the spec:
 
 ## What's in the repo
 
-Built so far: stage 1 (email sign-in, profiles, connection requests with the caps by username, invite link or QR code), stage 2 (the home screen, text and photo posts with prompts, seen tracking, "Your posts" with delete) and stage 3 (groups, posting to a group). Chat comes next.
+Built so far: stage 1 (email sign-in with a one-time code or a password set on your profile, profiles, connection requests with the caps by username, invite link or QR code), stage 2 (the home screen, text and photo posts with prompts, seen tracking, "Your posts" with delete) and stage 3 (groups, posting to a group). Chat comes next.
 
 | Path | What it is |
 |---|---|

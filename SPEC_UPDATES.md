@@ -13,7 +13,7 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Group membership | Every member of a group must be connected to every other member. This intentionally limits group size and how many groups a person can join. Groups are capped at 30 people (from the spec). |
 | Hiding content | Both rules apply: a post is not shown again once viewed, and messages older than one month are hidden behind "view older messages". |
 | Short videos | Allowed. They are only sent to your own connections or groups, never broadcast. The length cap exists for storage and cost, not addiction. v1 cap: 60 seconds, encoded at 720p, max 25 MB per video. At roughly 3 Mbps, 60 seconds is about 22 MB. Revisit once real storage and bandwidth costs are known. |
-| Sign-up | Phone number or email. Stage 1 is email only (one-time code, no password); phone numbers may come later. |
+| Sign-up | Phone number or email. Stage 1 is email only (one-time code); passwords were added on 2026-10-29 (see below). Phone numbers may come later. |
 | App name | Undecided. "ceramic ai" on the home screen sketch is only the paper's letterhead and has nothing to do with the product. |
 
 ### Build approach
@@ -63,3 +63,9 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Removing a connection | Keeps every group all-connected. In each group you both belong to, you leave, unless it's your group, in which case they're removed. Any pending invite that would put the two of you in a group together is dropped. |
 | Posting to a group | A post goes to all your connections or to one group. Members who join later don't see posts made before they joined, and people who leave stop seeing the group's posts. |
 | Deleting a group | Also deletes every post made to it, so those posts never fall back to being shown to all connections. |
+
+## 2026-10-29
+
+| Topic | Decision |
+| --- | --- |
+| Passwords | You can sign in with an email and password (Nevin asked for password login). Signing up still uses an emailed code, and you set a password from your profile. The code stays as another way to sign in and is how you get back in if you forget your password; there's no separate reset email. Passwords must be at least 8 characters. |

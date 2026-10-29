@@ -19,8 +19,17 @@ const messages: Record<string, string> = {
   owner_cannot_leave: "You can't leave your own group, but you can delete it.",
 };
 
+// Supabase Auth error codes.
+const authMessages: Record<string, string> = {
+  invalid_credentials: "That email and password don't match. No password yet? Use a code.",
+  weak_password: 'Use at least 8 characters, with lowercase and uppercase letters, a number and a symbol.',
+  same_password: "That's already your password.",
+  reauthentication_needed: 'Sign out, sign in again with a code, then set your password.',
+};
+
 export function friendlyError(error: { message?: string; code?: string } | null | undefined) {
   if (!error) return '';
   if (error.code === '23505') return 'That username is taken.';
+  if (error.code && authMessages[error.code]) return authMessages[error.code];
   return messages[error.message ?? ''] ?? error.message ?? 'Something went wrong. Please try again.';
 }
