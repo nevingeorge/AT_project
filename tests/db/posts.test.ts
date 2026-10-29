@@ -20,11 +20,11 @@ async function connect(a: string, b: string, status = 'accepted') {
   ]);
 }
 
-async function post(as: string, body: string, imagePath: string | null = null) {
+async function post(as: string, body: string, imagePaths: string[] = []) {
   const { rows } = await asUser(db, as, () =>
     db.query<{ id: number }>(
-      'insert into public.posts (author_id, body, image_path) values ($1, $2, $3) returning id',
-      [as, body, imagePath],
+      'insert into public.posts (author_id, body, image_paths, image_captions) values ($1, $2, $3, $4) returning id',
+      [as, body, imagePaths, imagePaths.map(() => '')],
     ),
   );
   return rows[0].id;
@@ -32,9 +32,9 @@ async function post(as: string, body: string, imagePath: string | null = null) {
 
 async function unseen(as: string) {
   const { rows } = await asUser(db, as, () =>
-    db.query<{ body: string }>('select * from public.unseen_posts()'),
+    db.query<{ post: { body: string } }>('select public.unseen_posts() as post'),
   );
-  return rows.map((r) => r.body);
+  return rows.map((r) => r.post.body);
 }
 
 const markSeen = (as: string, ids: number[]) =>
@@ -83,9 +83,9 @@ describe('posts', () => {
     await expect(asUser(db, ana, () =>
       db.query('insert into public.posts (author_id, body) values ($1, $2)', [ben, 'fake']),
     )).rejects.toThrow();
-    await expect(post(ana, '', `${ben}/x.jpg`)).rejects.toThrow();
+    await expect(post(ana, '', [`${ana}/x.jpg`, `${ben}/x.jpg`])).rejects.toThrow();
     await expect(post(ana, '')).rejects.toThrow(); // empty
-    await post(ana, '', `${ana}/x.jpg`);
+    await post(ana, '', [`${ana}/x.jpg`, `${ana}/y.jpg`]);
   });
 
   it('only lets the author delete a post', async () => {
@@ -124,9 +124,19 @@ describe('post images', () => {
     await upload(ana, `${ana}/a.jpg`);
     expect(await visibleImages(ben)).toEqual([]); // not posted yet
 
-    await post(ana, '', `${ana}/a.jpg`);
+    await post(ana, '', [`${ana}/a.jpg`]);
     expect(await visibleImages(ana)).toEqual([`${ana}/a.jpg`]);
     expect(await visibleImages(ben)).toEqual([`${ana}/a.jpg`]);
     expect(await visibleImages(cat)).toEqual([]);
+  });
+
+  it('are queued for deletion when the post goes', async () => {
+    await post(ana, '', [`${ana}/a.jpg`, `${ana}/b.jpg`]);
+    await asUser(db, ana, () => db.query('delete from public.posts'));
+    const { rows } = await db.query('select bucket, path from public.storage_cleanup order by path');
+    expect(rows).toEqual([
+      { bucket: 'post-images', path: `${ana}/a.jpg` },
+      { bucket: 'post-images', path: `${ana}/b.jpg` },
+    ]);
   });
 });

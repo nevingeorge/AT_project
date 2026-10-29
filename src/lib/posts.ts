@@ -9,7 +9,9 @@ export type Post = {
   group_name?: string | null;
   prompt: string | null;
   body: string;
-  image_path: string | null;
+  // Up to 10 photos, each with a caption ('' for none).
+  image_paths: string[];
+  image_captions: string[];
   created_at: string;
 };
 
@@ -21,15 +23,18 @@ export const prompts = [
   "What's something you're looking forward to?",
 ];
 
-const bucket = 'post-images';
+export const maxPhotos = 10;
+
+const imageBucket = 'post-images';
 
 export const uploadPostImage = (userId: string, photo: { uri: string; width: number }) =>
-  uploadImage(bucket, userId, photo);
+  uploadImage(imageBucket, userId, photo);
 
-export const signedImageUrls = (posts: Post[]) => signedUrls(bucket, posts.map((p) => p.image_path));
+// Signed links for the photos in these posts, by path.
+export const signedPostUrls = (posts: Post[]) => signedUrls(imageBucket, posts.flatMap((p) => p.image_paths));
 
+// The database queues the post's files for deletion.
 export async function deletePost(post: Post) {
   const { error } = await supabase.from('posts').delete().eq('id', post.id);
   if (error) throw error;
-  if (post.image_path) await supabase.storage.from(bucket).remove([post.image_path]);
 }
