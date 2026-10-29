@@ -6,6 +6,8 @@ export type Post = {
   id: number;
   // Missing for your own posts.
   display_name?: string;
+  // The group it was posted to; null for posts to all connections.
+  group_name?: string | null;
   prompt: string | null;
   body: string;
   image_path: string | null;

@@ -27,6 +27,7 @@ export default function ProfileScreen() {
       />
       <Button title="Your posts" variant="secondary" onPress={() => router.push('/my-posts')} />
       <Button title="Connections" variant="secondary" onPress={() => router.push('/connections')} />
+      <Button title="Groups" variant="secondary" onPress={() => router.push('/groups')} />
       <Button
         title="Sign out"
         variant="secondary"

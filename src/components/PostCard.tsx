@@ -12,6 +12,7 @@ export function PostCard({ post, imageUrl, children }: PropsWithChildren<{ post:
     <Card>
       <Body muted>
         {post.display_name ? `${post.display_name} · ` : ''}
+        {post.group_name ? `${post.group_name} · ` : ''}
         {when}
       </Body>
       {post.prompt ? <Text style={styles.prompt}>{post.prompt}</Text> : null}

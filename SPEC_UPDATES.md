@@ -50,3 +50,16 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Post contents | Text up to 2,000 characters, an optional prompt, and at most one photo. Photos are shrunk to 1600 pixels wide before upload to keep storage small. Series of photos come later. |
 | Prompts | The four prompts from the spec, with two typos fixed ("What's on your mind?", "What's something you're grateful about from the last week?"). Under-18 prompts come later. |
 | Your own posts | Not shown on your home screen. You can see and delete them under Profile > Your posts; deleting removes the photo too. |
+
+### Stage 3 build choices (groups)
+
+| Topic | Decision |
+| --- | --- |
+| Default groups | Everyone starts with two empty groups, "Close friends" and "Family". They work like any other group: you can rename or delete them. |
+| Group size in v1 | v1 is for close connections, so most groups will likely be under 10 people (the cap is still 30). Larger groups of less personal connections belong in apps like WhatsApp. |
+| Who runs a group | The person who creates it owns it. Only the owner removes people, renames it, deletes it or changes who can invite. Anyone else can leave. Group chat comes in a later stage. |
+| Joining a group | Any member can invite one of their connections, which puts them in the group's queue. They join only once they say yes and every member of the group approves, since everyone in a group must be connected. Joining then connects them with any member they weren't connected to yet (within everyone's connection cap). One "no" from a member or from the invited person removes the invite. Pending invites count toward the 30. |
+| Who can invite | A group setting, set by the owner: everyone in the group (the default) or only the owner. |
+| Removing a connection | Keeps every group all-connected. In each group you both belong to, you leave, unless it's your group, in which case they're removed. Any pending invite that would put the two of you in a group together is dropped. |
+| Posting to a group | A post goes to all your connections or to one group. Members who join later don't see posts made before they joined, and people who leave stop seeing the group's posts. |
+| Deleting a group | Also deletes every post made to it, so those posts never fall back to being shown to all connections. |
