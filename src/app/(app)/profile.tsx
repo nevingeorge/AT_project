@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ProfileForm } from '../../components/ProfileForm';
-import { Body, Button, Screen } from '../../components/ui';
+import { Body, Button, ErrorText, Field, Screen } from '../../components/ui';
+import { friendlyError } from '../../lib/errors';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 
@@ -25,6 +26,7 @@ export default function ProfileScreen() {
           return error;
         }}
       />
+      <PasswordForm />
       <Button title="Your posts" variant="secondary" onPress={() => router.push('/my-posts')} />
       <Button title="Connections" variant="secondary" onPress={() => router.push('/connections')} />
       <Button title="Groups" variant="secondary" onPress={() => router.push('/groups')} />
@@ -38,5 +40,45 @@ export default function ProfileScreen() {
         }}
       />
     </Screen>
+  );
+}
+
+// Sets a password, or changes it. Signing in with an email code always works
+// too, so a forgotten password can be replaced from here.
+function PasswordForm() {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  async function save() {
+    setBusy(true);
+    setError('');
+    setMessage('');
+    const { error } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (error) setError(friendlyError(error));
+    else {
+      setPassword('');
+      setMessage('Password saved. You can sign in with it next time.');
+    }
+  }
+
+  return (
+    <>
+      <Field
+        label="New password"
+        value={password}
+        onChangeText={setPassword}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        textContentType="newPassword"
+        secureTextEntry
+        placeholder="At least 8 characters"
+      />
+      <ErrorText>{error}</ErrorText>
+      {message ? <Body muted>{message}</Body> : null}
+      <Button title="Set password" variant="secondary" onPress={save} busy={busy} disabled={password.length < 8} />
+    </>
   );
 }

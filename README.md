@@ -6,7 +6,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 
 ## What works
 
-- Sign up and sign in with email and a one-time code (no passwords, no phone numbers yet).
+- Sign up with email and a one-time code. Sign in with a password you set on your profile, or with a code (no phone numbers yet).
 - Create and edit a private profile: name, username, short bio.
 - Add people by their exact username, an invite link sent through the share sheet, or a QR code. Accept or decline requests, remove connections.
 - Connection caps: 250 for adults, 150 for verified under-18 users, enforced by the database.
@@ -22,6 +22,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 2. In **SQL Editor**, run each file in `supabase/migrations/` in name order. When a new migration is added, run just that one. It also creates the private `post-images` storage bucket.
 3. Set up custom SMTP in **Authentication > Emails > SMTP Settings**. Supabase won't let you edit email templates without it, and its built-in sender only allows a few emails an hour. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Until you verify a domain in Resend, use sender `onboarding@resend.dev`, which only delivers to your own Resend account email.
 4. In **Authentication > Email Templates**, edit both **Confirm signup** and **Magic Link** so the email shows the code, e.g. `Your code is {{ .Token }}`.
+5. In **Authentication**, find the Email provider's password settings and set the minimum password length to 8 (Supabase's default is 6; the app asks for 8). Leave **Secure password change** off: people who forgot their password sign in with a code and set a new one, and the app has no reauthentication step yet.
 
 ### 2. Run the app
 
