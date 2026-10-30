@@ -9,6 +9,7 @@ import { VoiceRecorder } from '../../components/VoiceRecorder';
 import { friendlyError } from '../../lib/errors';
 import type { Group } from '../../lib/groups';
 import {
+  linkFromInput,
   maxPhotos,
   maxVideoBytes,
   maxVideoSeconds,
@@ -37,6 +38,7 @@ export default function NewPost() {
   const [video, setVideo] = useState<Video | null>(null);
   const [voiceMemo, setVoiceMemo] = useState<string | null>(null);
   const [drawing, setDrawing] = useState<Stroke[]>([]);
+  const [link, setLink] = useState('');
   // The screen doesn't scroll while you draw.
   const [drawingNow, setDrawingNow] = useState(false);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -94,6 +96,7 @@ export default function NewPost() {
     if (kind === 'video') return !!video;
     if (kind === 'voice') return !!voiceMemo;
     if (kind === 'drawing') return drawing.length > 0;
+    if (kind === 'link') return !!link.trim();
     return !!body.trim() || photos.length > 0;
   }
 
@@ -111,6 +114,10 @@ export default function NewPost() {
         Object.assign(post, { audio_path: await uploadPostMedia(profile!.id, voiceMemo!, 'audio/mp4') });
       } else if (kind === 'drawing') {
         Object.assign(post, { drawing });
+      } else if (kind === 'link') {
+        const url = linkFromInput(link);
+        if (!url) throw new Error("That link doesn't look right. Check it and try again.");
+        Object.assign(post, { link_url: url });
       }
       const { error } = await supabase.from('posts').insert(post);
       if (error) throw error;
@@ -182,6 +189,17 @@ export default function NewPost() {
         </>
       )}
       {kind === 'voice' && <VoiceRecorder uri={voiceMemo} onChange={setVoiceMemo} />}
+      {kind === 'link' && (
+        <Field
+          label="Link"
+          value={link}
+          onChangeText={setLink}
+          placeholder="https://"
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+        />
+      )}
       {kind === 'drawing' && <DrawingPad strokes={drawing} onChange={setDrawing} onDrawing={setDrawingNow} />}
       <ErrorText>{error}</ErrorText>
       <Button title="Post" onPress={submit} busy={busy} disabled={!ready()} />

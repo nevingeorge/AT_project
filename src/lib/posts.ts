@@ -20,6 +20,7 @@ export type Post = {
   video_path: string | null;
   audio_path: string | null;
   drawing: Stroke[] | null;
+  link_url: string | null;
   created_at: string;
 };
 
@@ -37,6 +38,7 @@ export const postKinds = {
   video: 'Short video',
   voice: 'Voice memo',
   drawing: 'Drawing',
+  link: 'Link',
 };
 export type PostKind = keyof typeof postKinds;
 
@@ -51,6 +53,14 @@ const mediaBucket = 'post-media';
 
 export const uploadPostImage = (userId: string, photo: { uri: string; width: number }) =>
   uploadImage(imageBucket, userId, photo);
+
+// A web address as typed, or null if it isn't one. Adds https:// if it's
+// left off.
+export function linkFromInput(input: string) {
+  const text = input.trim();
+  const url = /^https?:\/\//i.test(text) ? text : `https://${text}`;
+  return /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url) && url.length <= 2000 ? url : null;
+}
 
 // Uploads a video (mp4 or mov) or voice memo (m4a) to your folder.
 export async function uploadPostMedia(userId: string, uri: string, contentType: string) {
