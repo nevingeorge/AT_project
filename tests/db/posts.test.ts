@@ -188,3 +188,52 @@ describe('drawings', () => {
     await expect(draw([{ c: '#000', w: 6, d: 'L1 1'.repeat(60000) }])).rejects.toThrow();
   });
 });
+
+describe('polls', () => {
+  const rpc = async (as: string, fn: string, args: unknown[]) => {
+    const { rows } = await asUser(db, as, () =>
+      db.query<{ counts: number[] | null; my_choice: number | null }>(
+        `select * from public.${fn}(${args.map((_, i) => `$${i + 1}`).join(', ')})`,
+        args,
+      ),
+    );
+    return rows;
+  };
+  const poll = async (options: string[], body = 'Pizza or tacos?') => {
+    const { rows } = await asUser(db, ana, () =>
+      db.query<{ id: number }>(
+        'insert into public.posts (author_id, body, poll_options) values ($1, $2, $3) returning id',
+        [ana, body, options],
+      ),
+    );
+    return rows[0].id;
+  };
+
+  it('need a question and 2 to 6 options', async () => {
+    await expect(poll(['Pizza'])).rejects.toThrow();
+    await expect(poll(['Pizza', ''])).rejects.toThrow();
+    await expect(poll(['Pizza', 'Tacos'], '')).rejects.toThrow();
+    await poll(['Pizza', 'Tacos']);
+  });
+
+  it('show counts to the author and to voters only, and allow changing a vote', async () => {
+    await connect(ana, ben);
+    await connect(ana, cat);
+    const id = await poll(['Pizza', 'Tacos']);
+
+    expect(await rpc(ben, 'poll_results', [id])).toEqual([{ counts: null, my_choice: null }]);
+    expect(await rpc(ana, 'poll_results', [id])).toEqual([{ counts: [0, 0], my_choice: null }]);
+
+    expect(await rpc(ben, 'vote_in_poll', [id, 1])).toEqual([{ counts: [0, 1], my_choice: 1 }]);
+    expect(await rpc(cat, 'poll_results', [id])).toEqual([{ counts: null, my_choice: null }]);
+    expect(await rpc(cat, 'vote_in_poll', [id, 1])).toEqual([{ counts: [0, 2], my_choice: 1 }]);
+    expect(await rpc(ben, 'vote_in_poll', [id, 0])).toEqual([{ counts: [1, 1], my_choice: 0 }]);
+    await expect(rpc(ben, 'vote_in_poll', [id, 2])).rejects.toThrow('poll_not_found');
+  });
+
+  it("can't be seen or voted on without seeing the post", async () => {
+    const id = await poll(['Pizza', 'Tacos']);
+    expect(await rpc(ben, 'poll_results', [id])).toEqual([]);
+    await expect(rpc(ben, 'vote_in_poll', [id, 0])).rejects.toThrow('poll_not_found');
+  });
+});

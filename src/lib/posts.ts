@@ -21,6 +21,8 @@ export type Post = {
   audio_path: string | null;
   drawing: Stroke[] | null;
   link_url: string | null;
+  // A poll's options; the body is its question.
+  poll_options: string[] | null;
   created_at: string;
 };
 
@@ -39,10 +41,12 @@ export const postKinds = {
   voice: 'Voice memo',
   drawing: 'Drawing',
   link: 'Link',
+  poll: 'Poll',
 };
 export type PostKind = keyof typeof postKinds;
 
 export const maxPhotos = 10;
+export const maxPollOptions = 6;
 // Limits for storage and cost, not addiction; see SPEC_UPDATES.md.
 export const maxVideoSeconds = 60;
 export const maxVideoBytes = 25 * 1024 * 1024;

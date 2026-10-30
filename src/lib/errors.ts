@@ -19,6 +19,7 @@ const messages: Record<string, string> = {
   owner_cannot_leave: "You can't leave your own group, but you can delete it.",
   not_allowed: 'Only the group owner can change that.',
   invalid_history: 'Pick one of the options.',
+  poll_not_found: 'That poll is no longer there.',
 };
 
 // Supabase Auth error codes.

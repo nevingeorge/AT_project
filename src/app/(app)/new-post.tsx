@@ -11,6 +11,7 @@ import type { Group } from '../../lib/groups';
 import {
   linkFromInput,
   maxPhotos,
+  maxPollOptions,
   maxVideoBytes,
   maxVideoSeconds,
   postKinds,
@@ -39,6 +40,7 @@ export default function NewPost() {
   const [voiceMemo, setVoiceMemo] = useState<string | null>(null);
   const [drawing, setDrawing] = useState<Stroke[]>([]);
   const [link, setLink] = useState('');
+  const [pollOptions, setPollOptions] = useState(['', '']);
   // The screen doesn't scroll while you draw.
   const [drawingNow, setDrawingNow] = useState(false);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -97,6 +99,7 @@ export default function NewPost() {
     if (kind === 'voice') return !!voiceMemo;
     if (kind === 'drawing') return drawing.length > 0;
     if (kind === 'link') return !!link.trim();
+    if (kind === 'poll') return !!body.trim() && pollOptions.filter((o) => o.trim()).length >= 2;
     return !!body.trim() || photos.length > 0;
   }
 
@@ -104,7 +107,13 @@ export default function NewPost() {
     setBusy(true);
     setError('');
     try {
-      const post = { author_id: profile!.id, group_id: groupId, prompt: prompt ?? null, body: body.trim() };
+      // A poll's question takes the place of the prompt.
+      const post = {
+        author_id: profile!.id,
+        group_id: groupId,
+        prompt: kind === 'poll' ? null : (prompt ?? null),
+        body: body.trim(),
+      };
       if (kind === 'write') {
         const imagePaths = await Promise.all(photos.map((p) => uploadPostImage(profile!.id, p)));
         Object.assign(post, { image_paths: imagePaths, image_captions: photos.map((p) => p.caption.trim()) });
@@ -118,6 +127,8 @@ export default function NewPost() {
         const url = linkFromInput(link);
         if (!url) throw new Error("That link doesn't look right. Check it and try again.");
         Object.assign(post, { link_url: url });
+      } else if (kind === 'poll') {
+        Object.assign(post, { poll_options: pollOptions.map((o) => o.trim()).filter(Boolean) });
       }
       const { error } = await supabase.from('posts').insert(post);
       if (error) throw error;
@@ -148,7 +159,11 @@ export default function NewPost() {
         ))}
       </View>
       <Field
-        label={prompt ?? (kind === 'write' ? 'Write anything' : 'Add some words (optional)')}
+        label={
+          kind === 'poll'
+            ? 'Your question'
+            : (prompt ?? (kind === 'write' ? 'Write anything' : 'Add some words (optional)'))
+        }
         value={body}
         onChangeText={setBody}
         multiline
@@ -199,6 +214,31 @@ export default function NewPost() {
           autoCorrect={false}
           keyboardType="url"
         />
+      )}
+      {kind === 'poll' && (
+        <>
+          {pollOptions.map((option, i) => (
+            <Field
+              key={i}
+              label={`Option ${i + 1}`}
+              value={option}
+              onChangeText={(text) => setPollOptions(pollOptions.map((o, j) => (j === i ? text : o)))}
+              maxLength={100}
+            />
+          ))}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {pollOptions.length < maxPollOptions && (
+              <Button title="Add an option" variant="secondary" onPress={() => setPollOptions([...pollOptions, ''])} />
+            )}
+            {pollOptions.length > 2 && (
+              <Button
+                title="Remove the last option"
+                variant="secondary"
+                onPress={() => setPollOptions(pollOptions.slice(0, -1))}
+              />
+            )}
+          </View>
+        </>
       )}
       {kind === 'drawing' && <DrawingPad strokes={drawing} onChange={setDrawing} onDrawing={setDrawingNow} />}
       <ErrorText>{error}</ErrorText>

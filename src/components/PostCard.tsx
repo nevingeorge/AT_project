@@ -4,6 +4,7 @@ import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { Post } from '../lib/posts';
 import { colors, radius } from '../theme';
 import { DrawingView } from './Drawing';
+import { Poll } from './Poll';
 import { VideoClip, VoiceMemo } from './PostMedia';
 import { Body, Card } from './ui';
 
@@ -29,6 +30,7 @@ export function PostCard({ post, urls, children }: PropsWithChildren<{ post: Pos
       {post.audio_path && urls[post.audio_path] ? <VoiceMemo uri={urls[post.audio_path]} /> : null}
       {post.drawing ? <DrawingView strokes={post.drawing} /> : null}
       {post.link_url ? <LinkBox url={post.link_url} /> : null}
+      {post.poll_options ? <Poll postId={post.id} options={post.poll_options} /> : null}
       {children}
     </Card>
   );

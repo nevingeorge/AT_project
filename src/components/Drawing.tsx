@@ -5,7 +5,6 @@ import type { Stroke } from '../lib/posts';
 import { colors, radius } from '../theme';
 import { Body, Button, Chip } from './ui';
 
-
 const size = 1000;
 // Keeps a drawing well under the database's limit.
 const maxLength = 150000;
@@ -40,7 +39,10 @@ export function DrawingPad({
   const full = strokes.reduce((n, s) => n + s.d.length, 0) >= maxLength;
 
   function point(e: GestureResponderEvent) {
-    return { x: Math.round(e.nativeEvent.locationX * scale.current), y: Math.round(e.nativeEvent.locationY * scale.current) };
+    return {
+      x: Math.round(e.nativeEvent.locationX * scale.current),
+      y: Math.round(e.nativeEvent.locationY * scale.current),
+    };
   }
 
   function start(e: GestureResponderEvent) {
@@ -97,7 +99,12 @@ export function DrawingPad({
         ))}
       </View>
       <View style={styles.row}>
-        <Button title="Undo" variant="secondary" disabled={!strokes.length} onPress={() => onChange(strokes.slice(0, -1))} />
+        <Button
+          title="Undo"
+          variant="secondary"
+          disabled={!strokes.length}
+          onPress={() => onChange(strokes.slice(0, -1))}
+        />
         <Button title="Clear" variant="secondary" disabled={!strokes.length} onPress={() => onChange([])} />
       </View>
     </View>
