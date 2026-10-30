@@ -1,4 +1,4 @@
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useEvent } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect } from 'react';
@@ -41,7 +41,12 @@ export function VoiceMemo({ uri }: { uri: string }) {
       <Button
         title={status.playing ? 'Pause' : 'Play voice memo'}
         variant="secondary"
-        onPress={() => (status.playing ? player.pause() : player.play())}
+        onPress={async () => {
+          if (status.playing) return player.pause();
+          // Play even with the ringer switched to silent, as you tapped play.
+          await setAudioModeAsync({ playsInSilentMode: true });
+          player.play();
+        }}
       />
       <Body muted>
         {formatSeconds(status.currentTime)} / {formatSeconds(status.duration)}
