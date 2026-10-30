@@ -141,6 +141,12 @@ export default function NewPost() {
 
   return (
     <Screen scrollEnabled={!drawingNow}>
+      <Body muted>What are you sharing?</Body>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {(Object.keys(postKinds) as PostKind[]).map((k) => (
+          <Chip key={k} label={postKinds[k]} selected={kind === k} onPress={() => setKind(k)} />
+        ))}
+      </View>
       <Body muted>Who should see it? Each of them sees it once.</Body>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip label="All connections" selected={groupId === null} onPress={() => setGroupId(null)} />
@@ -153,11 +159,6 @@ export default function NewPost() {
           />
         ))}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {(Object.keys(postKinds) as PostKind[]).map((k) => (
-          <Chip key={k} label={postKinds[k]} selected={kind === k} onPress={() => setKind(k)} />
-        ))}
-      </View>
       <Field
         label={
           kind === 'poll'
@@ -168,7 +169,7 @@ export default function NewPost() {
         onChangeText={setBody}
         multiline
         maxLength={2000}
-        placeholder="Share what's going on"
+        placeholder={kind === 'poll' ? 'Ask a question' : "Share what's going on"}
         style={{ minHeight: 120, textAlignVertical: 'top' }}
       />
       {kind === 'write' && (

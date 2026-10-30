@@ -26,12 +26,19 @@ export type Post = {
   created_at: string;
 };
 
-// From the spec. Under-18 prompts may differ later.
+// The first four are from the spec; the rest are drafts for Nevin to
+// reword (see SPEC_UPDATES.md). Under-18 prompts may differ later.
 export const prompts = [
   "What's on your mind?",
   "What's something interesting that happened today?",
   "What's something you're grateful about from the last week?",
   "What's something you're looking forward to?",
+  'Recap a recent trip: where did you go, and what was the best part?',
+  "What's something you made or worked on lately?",
+  "What's a song, book or show you've been enjoying?",
+  "What's something new you learned recently?",
+  "Who's someone you're thankful for, and why?",
+  'Share a photo from your week and the story behind it.',
 ];
 
 // What you can make, as offered on home and in the new post screen.
