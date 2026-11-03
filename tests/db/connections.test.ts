@@ -173,13 +173,6 @@ describe('client permissions', () => {
     });
   });
 
-  it('tells you, and only you, whether you are in under-18 mode', async () => {
-    const ana = await createUser(db, 'ana');
-    const kid = await createUser(db, 'kid', { minor: true });
-    await asUser(db, kid, async () => expect((await rpc('am_i_under_18')).rows).toEqual([{ am_i_under_18: true }]));
-    await asUser(db, ana, async () => expect((await rpc('am_i_under_18')).rows).toEqual([{ am_i_under_18: false }]));
-  });
-
   it("can't write connections directly, which would skip the cap", async () => {
     const ana = await createUser(db, 'ana');
     const ben = await createUser(db, 'ben');

@@ -20,6 +20,9 @@ const messages: Record<string, string> = {
   not_allowed: 'Only the group owner can change that.',
   invalid_history: 'Pick one of the options.',
   poll_not_found: 'That poll is no longer there.',
+  too_young: 'You need to be at least 13 to use this app.',
+  invalid_birth_date: 'That date of birth doesn\'t look right.',
+  age_already_set: 'Your age is already set.',
 };
 
 // Supabase Auth error codes.

@@ -9,7 +9,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 - Sign up with an email and password, confirmed with a one-time code sent by email. Sign in with your password, or with a code if you forget it, then change it on your profile (no phone numbers yet).
 - Create and edit a private profile: name, username, short bio.
 - Add people by their exact username, an invite link sent through the share sheet, or a QR code. Accept or decline requests, remove connections.
-- Connection caps: 250 for adults, 150 for verified under-18 users, enforced by the database.
+- Age check after sign-up: the phone's age range from Apple or Google, or a date of birth when the phone has none. Under-13s can't continue. Under-18 mode has a 150 connection cap (adults 250, enforced by the database) and its own prompts, and lifts at 18.
 - The home screen: create a post (answer a prompt or write freely), see your connections' posts you haven't seen yet, then "Nothing else to see here!". A post can be writing with up to 10 captioned photos, a short video, a voice memo, a drawing, a link or a poll.
 - See and delete your own posts from your profile.
 - Groups of up to 30 people who are all connected to each other. Everyone starts with "Close friends" and "Family". Any member can invite a connection, who joins once they say yes and every member approves. Post to one group instead of all your connections.
@@ -37,7 +37,7 @@ npm install
 npx expo start
 ```
 
-After pulling changes, run `npm install`. If they add native packages (stage 2 added the photo picker; video and voice memo posts added `expo-video` and `expo-audio`), also rebuild with `npx expo run:ios` (or `--device` for your phone) before `expo start`.
+After pulling changes, run `npm install`. If they add native packages (stage 2 added the photo picker; video and voice memo posts added `expo-video` and `expo-audio`; the age check added `expo-age-range`), also rebuild with `npx expo run:ios` (or `--device` for your phone) before `expo start`.
 
 Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platform installed). The App Store version of Expo Go lags behind the latest SDK, so it can't run this project.
 
@@ -50,13 +50,19 @@ Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platfor
 
 The phone needs to be on the same Wi-Fi as the Mac while `expo start` runs. Apps signed with a free Apple ID stop opening after 7 days; run step 3 again to refresh. Friends will need TestFlight, which needs the paid Apple Developer Program.
 
-### Mark someone as a verified under-18 user
+### Age check on iOS
 
-There's no in-app age verification yet. After checking someone's age, run this in the SQL Editor:
+The phone's age range on iOS needs an entitlement that only paid Apple Developer Program accounts get, and a build that asks for it won't sign with a free account. So it's off by default, and iOS asks for a date of birth instead. With a paid account, build with `IOS_AGE_RANGE=1 npx expo run:ios --device` (see `app.config.ts`). Android uses Google Play Age Signals where Google offers it.
+
+### Set someone's under-18 mode by hand
+
+The age check sets it, but an admin can still override it in the SQL Editor. To put someone in under-18 mode:
 
 ```sql
-update public.profiles set is_verified_minor = true where username = 'their_username';
+update public.profiles set is_verified_minor = true, birth_date = null where username = 'their_username';
 ```
+
+To make someone redo the age check (for example after a typo in their date of birth), set `age_checked_at = null`.
 
 ## Checks
 
