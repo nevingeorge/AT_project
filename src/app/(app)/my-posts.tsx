@@ -5,7 +5,7 @@ import { PostCard } from '../../components/PostCard';
 import { Body, Button, ErrorText, Screen } from '../../components/ui';
 import { friendlyError } from '../../lib/errors';
 import type { Group } from '../../lib/groups';
-import { deletePost, signedImageUrls, type Post } from '../../lib/posts';
+import { deletePost, signedPostUrls, type Post } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 
@@ -13,14 +13,14 @@ import { supabase } from '../../lib/supabase';
 export default function MyPosts() {
   const { profile } = useSession();
   const [posts, setPosts] = useState<Post[] | null>(null);
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
+  const [urls, setUrls] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     const [list, groups] = await Promise.all([
       supabase
         .from('posts')
-        .select('id, group_id, prompt, body, image_path, created_at')
+        .select('*')
         .eq('author_id', profile!.id)
         .order('created_at', { ascending: false }),
       supabase.rpc('list_groups'),
@@ -34,7 +34,7 @@ export default function MyPosts() {
       group_name: group_id === null ? null : (groupNames.get(group_id) ?? 'A group you left'),
     }));
     setPosts(data);
-    setImageUrls(await signedImageUrls(data));
+    setUrls(await signedPostUrls(data));
   }, [profile]);
 
   useFocusEffect(
@@ -44,7 +44,7 @@ export default function MyPosts() {
   );
 
   function confirmDelete(post: Post) {
-    Alert.alert('Delete this post?', "It's removed for everyone, including the photo.", [
+    Alert.alert('Delete this post?', "It's removed for everyone.", [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -66,7 +66,7 @@ export default function MyPosts() {
       <ErrorText>{error}</ErrorText>
       {posts?.length === 0 && <Body muted>{"You haven't posted anything yet."}</Body>}
       {posts?.map((post) => (
-        <PostCard key={post.id} post={post} imageUrl={post.image_path ? imageUrls[post.image_path] : undefined}>
+        <PostCard key={post.id} post={post} urls={urls}>
           <Button title="Delete" variant="secondary" onPress={() => confirmDelete(post)} />
         </PostCard>
       ))}

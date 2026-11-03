@@ -7,7 +7,7 @@ import { Body, Button, Card, Chip, ErrorText, Title } from '../../components/ui'
 import { openChat, type Chat } from '../../lib/chats';
 import { friendlyError } from '../../lib/errors';
 import type { Group } from '../../lib/groups';
-import { prompts, signedImageUrls, type Post } from '../../lib/posts';
+import { postKinds, prompts, signedPostUrls, type Post, type PostKind } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { colors, spacing } from '../../theme';
@@ -19,7 +19,8 @@ export default function Home() {
   const [posts, setPosts] = useState<Post[] | null>(null);
   // Chats with messages you haven't read.
   const [newChats, setNewChats] = useState<Chat[]>([]);
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
+  // Signed links for the posts' files, by path.
+  const [urls, setUrls] = useState<Record<string, string>>({});
   const [requests, setRequests] = useState(0);
   // Group invitations to you plus invites waiting on your approval.
   const [groupActions, setGroupActions] = useState(0);
@@ -41,7 +42,7 @@ export default function Home() {
     setError('');
     setNewChats((chats.data as Chat[]).filter((c) => c.unread > 0));
     setPosts(unseen.data);
-    setImageUrls(await signedImageUrls(unseen.data));
+    setUrls(await signedPostUrls(unseen.data));
     setGroupActions(
       (groups.data as Group[]).reduce((n, g) => n + g.to_review, 0) +
         invites.data.filter((i: { accepted: boolean }) => !i.accepted).length,
@@ -83,6 +84,14 @@ export default function Home() {
           ))}
           <Chip label="Write freely" onPress={() => router.push('/new-post')} />
         </View>
+        <Body muted>Or share something else:</Body>
+        <View style={styles.chips}>
+          {(Object.keys(postKinds) as PostKind[])
+            .filter((kind) => kind !== 'write')
+            .map((kind) => (
+              <Chip key={kind} label={postKinds[kind]} onPress={() => router.push({ pathname: '/new-post', params: { kind } })} />
+            ))}
+        </View>
       </Card>
       <NewMessages title="New messages" chats={newChats.filter((c) => !c.group_id)} />
       <NewMessages title="New group messages" chats={newChats.filter((c) => c.group_id)} />
@@ -113,7 +122,7 @@ export default function Home() {
       <FlatList
         data={posts ?? []}
         keyExtractor={(p) => String(p.id)}
-        renderItem={({ item }) => <PostCard post={item} imageUrl={item.image_path ? imageUrls[item.image_path] : undefined} />}
+        renderItem={({ item }) => <PostCard post={item} urls={urls} />}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
         contentContainerStyle={styles.content}
