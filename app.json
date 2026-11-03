@@ -30,9 +30,17 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose photos to share in your posts.",
+          "photosPermission": "Choose photos and videos to share in your posts.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Record voice memos for your posts."
+        }
+      ],
+      "expo-video",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record voice memos for your posts.",
+          "enableBackgroundPlayback": false
         }
       ]
     ],

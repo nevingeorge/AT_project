@@ -20,11 +20,11 @@ async function connect(a: string, b: string, status = 'accepted') {
   ]);
 }
 
-async function post(as: string, body: string, imagePath: string | null = null) {
+async function post(as: string, body: string, imagePaths: string[] = []) {
   const { rows } = await asUser(db, as, () =>
     db.query<{ id: number }>(
-      'insert into public.posts (author_id, body, image_path) values ($1, $2, $3) returning id',
-      [as, body, imagePath],
+      'insert into public.posts (author_id, body, image_paths, image_captions) values ($1, $2, $3, $4) returning id',
+      [as, body, imagePaths, imagePaths.map(() => '')],
     ),
   );
   return rows[0].id;
@@ -32,9 +32,9 @@ async function post(as: string, body: string, imagePath: string | null = null) {
 
 async function unseen(as: string) {
   const { rows } = await asUser(db, as, () =>
-    db.query<{ body: string }>('select * from public.unseen_posts()'),
+    db.query<{ post: { body: string } }>('select public.unseen_posts() as post'),
   );
-  return rows.map((r) => r.body);
+  return rows.map((r) => r.post.body);
 }
 
 const markSeen = (as: string, ids: number[]) =>
@@ -83,9 +83,9 @@ describe('posts', () => {
     await expect(asUser(db, ana, () =>
       db.query('insert into public.posts (author_id, body) values ($1, $2)', [ben, 'fake']),
     )).rejects.toThrow();
-    await expect(post(ana, '', `${ben}/x.jpg`)).rejects.toThrow();
+    await expect(post(ana, '', [`${ana}/x.jpg`, `${ben}/x.jpg`])).rejects.toThrow();
     await expect(post(ana, '')).rejects.toThrow(); // empty
-    await post(ana, '', `${ana}/x.jpg`);
+    await post(ana, '', [`${ana}/x.jpg`, `${ana}/y.jpg`]);
   });
 
   it('only lets the author delete a post', async () => {
@@ -124,9 +124,116 @@ describe('post images', () => {
     await upload(ana, `${ana}/a.jpg`);
     expect(await visibleImages(ben)).toEqual([]); // not posted yet
 
-    await post(ana, '', `${ana}/a.jpg`);
+    await post(ana, '', [`${ana}/a.jpg`]);
     expect(await visibleImages(ana)).toEqual([`${ana}/a.jpg`]);
     expect(await visibleImages(ben)).toEqual([`${ana}/a.jpg`]);
     expect(await visibleImages(cat)).toEqual([]);
+  });
+
+  it('are queued for deletion when the post goes', async () => {
+    await post(ana, '', [`${ana}/a.jpg`, `${ana}/b.jpg`]);
+    await asUser(db, ana, () => db.query('delete from public.posts'));
+    const { rows } = await db.query('select bucket, path from public.storage_cleanup order by path');
+    expect(rows).toEqual([
+      { bucket: 'post-images', path: `${ana}/a.jpg` },
+      { bucket: 'post-images', path: `${ana}/b.jpg` },
+    ]);
+  });
+});
+
+describe('post videos and voice memos', () => {
+  const visibleMedia = async (as: string) => {
+    const { rows } = await asUser(db, as, () =>
+      db.query<{ name: string }>("select name from storage.objects where bucket_id = 'post-media' order by name"),
+    );
+    return rows.map((r) => r.name);
+  };
+  const postMedia = (as: string, column: 'video_path' | 'audio_path', path: string) =>
+    asUser(db, as, () => db.query(`insert into public.posts (author_id, ${column}) values ($1, $2)`, [as, path]));
+
+  it('are visible to people who can see the post, and queued for deletion with it', async () => {
+    await connect(ana, ben);
+    for (const name of [`${ana}/v.mp4`, `${ana}/a.m4a`]) {
+      await asUser(db, ana, () =>
+        db.query("insert into storage.objects (bucket_id, name) values ('post-media', $1)", [name]),
+      );
+    }
+    expect(await visibleMedia(ben)).toEqual([]);
+
+    await postMedia(ana, 'video_path', `${ana}/v.mp4`);
+    await postMedia(ana, 'audio_path', `${ana}/a.m4a`);
+    await expect(postMedia(ana, 'video_path', `${ben}/v.mp4`)).rejects.toThrow();
+    expect(await visibleMedia(ben)).toEqual([`${ana}/a.m4a`, `${ana}/v.mp4`]);
+    expect(await visibleMedia(cat)).toEqual([]);
+
+    await asUser(db, ana, () => db.query('delete from public.posts'));
+    const { rows } = await db.query('select bucket, path from public.storage_cleanup order by path');
+    expect(rows).toEqual([
+      { bucket: 'post-media', path: `${ana}/a.m4a` },
+      { bucket: 'post-media', path: `${ana}/v.mp4` },
+    ]);
+  });
+});
+
+describe('drawings', () => {
+  const draw = (drawing: unknown) =>
+    asUser(db, ana, () =>
+      db.query('insert into public.posts (author_id, drawing) values ($1, $2)', [ana, JSON.stringify(drawing)]),
+    );
+
+  it('are a non-empty list of strokes, up to a size limit', async () => {
+    await draw([{ c: '#000', w: 6, d: 'M1 1L2 2' }]);
+    await expect(draw([])).rejects.toThrow();
+    await expect(draw({ c: '#000' })).rejects.toThrow();
+    await expect(draw([{ c: '#000', w: 6, d: 'L1 1'.repeat(60000) }])).rejects.toThrow();
+  });
+});
+
+describe('polls', () => {
+  const rpc = async (as: string, fn: string, args: unknown[]) => {
+    const { rows } = await asUser(db, as, () =>
+      db.query<{ counts: number[] | null; my_choice: number | null }>(
+        `select * from public.${fn}(${args.map((_, i) => `$${i + 1}`).join(', ')})`,
+        args,
+      ),
+    );
+    return rows;
+  };
+  const poll = async (options: string[], body = 'Pizza or tacos?') => {
+    const { rows } = await asUser(db, ana, () =>
+      db.query<{ id: number }>(
+        'insert into public.posts (author_id, body, poll_options) values ($1, $2, $3) returning id',
+        [ana, body, options],
+      ),
+    );
+    return rows[0].id;
+  };
+
+  it('need a question and 2 to 6 options', async () => {
+    await expect(poll(['Pizza'])).rejects.toThrow();
+    await expect(poll(['Pizza', ''])).rejects.toThrow();
+    await expect(poll(['Pizza', 'Tacos'], '')).rejects.toThrow();
+    await poll(['Pizza', 'Tacos']);
+  });
+
+  it('show counts to the author and to voters only, and allow changing a vote', async () => {
+    await connect(ana, ben);
+    await connect(ana, cat);
+    const id = await poll(['Pizza', 'Tacos']);
+
+    expect(await rpc(ben, 'poll_results', [id])).toEqual([{ counts: null, my_choice: null }]);
+    expect(await rpc(ana, 'poll_results', [id])).toEqual([{ counts: [0, 0], my_choice: null }]);
+
+    expect(await rpc(ben, 'vote_in_poll', [id, 1])).toEqual([{ counts: [0, 1], my_choice: 1 }]);
+    expect(await rpc(cat, 'poll_results', [id])).toEqual([{ counts: null, my_choice: null }]);
+    expect(await rpc(cat, 'vote_in_poll', [id, 1])).toEqual([{ counts: [0, 2], my_choice: 1 }]);
+    expect(await rpc(ben, 'vote_in_poll', [id, 0])).toEqual([{ counts: [1, 1], my_choice: 0 }]);
+    await expect(rpc(ben, 'vote_in_poll', [id, 2])).rejects.toThrow('poll_not_found');
+  });
+
+  it("can't be seen or voted on without seeing the post", async () => {
+    const id = await poll(['Pizza', 'Tacos']);
+    expect(await rpc(ben, 'poll_results', [id])).toEqual([]);
+    await expect(rpc(ben, 'vote_in_poll', [id, 0])).rejects.toThrow('poll_not_found');
   });
 });
