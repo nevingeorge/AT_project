@@ -36,7 +36,7 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Adding from contacts | Invite links, not contact matching. You pick a contact through the phone's share sheet (Messages, Mail and so on) and send them your add-me link; the app never reads or uploads your address book. Opening a link asks before sending a request. Contact matching may come later as opt-in. |
 | Private profiles | Before a request is accepted, the person receiving it sees the sender's name and username; the sender sees only the username they typed. |
 | Declined requests | Deleted silently; the sender isn't told and can ask again later. Blocking comes later. |
-| Under-18 verification | Not built yet. An admin marks a user as a verified minor in the database, which sets their cap to 150. Nobody else can see that flag. |
+| Under-18 verification | Replaced on 2026-11-03, see "Under-18 mode" below. |
 
 ## 2026-10-22
 
@@ -120,3 +120,19 @@ The spec's four prompts stay. These six are drafts written by Claude, including 
 - What's something new you learned recently?
 - Who's someone you're thankful for, and why?
 - Share a photo from your week and the story behind it.
+
+## 2026-11-03
+
+### Under-18 mode
+
+| Topic | Decision |
+| --- | --- |
+| Age verification | Nevin chose this on 2026-11-03. After making a profile, the app asks the phone for the age range Apple or Google has on file (set by a parent for a child's account, declared by the person, or confirmed where the law requires it). If the phone has none, the person types their date of birth, once. Anyone shown to be under 18 by either is in under-18 mode. We only see the range, or the birth date when typed, and nobody else can see either. |
+| Later: face-based check | Before a public launch, anyone who says they're 18+ without a confirmed range from Apple or Google will do a one-time face-based age estimate with a vendor. Not built yet. Until then, a teen with a modified app or a false birth date could get past the check. |
+| Minimum age | 13. Under-13s can't get past the age check. |
+| Turning 18 | Under-18 mode lifts by itself: on the 18th birthday when a birth date was typed, or once the phone's age range says 18+ (it's re-checked each time the app starts). Any later range saying under 18 turns it back on. |
+| Adults and minors | Adults can start a connection with a minor, the same way as with anyone (exact username or invite link, and the other person must accept). |
+| Prompts | Under-18 users see their own set of prompts on home, drafted by Claude for Nevin to reword (in `src/lib/posts.ts`). |
+| Telling the user | Your profile says when you're in under-18 mode and that your cap is 150. |
+| CSAM detection | Later. |
+| iOS | The phone's age range on iOS needs the paid Apple Developer Program, so until then iOS asks for a date of birth. |

@@ -7,7 +7,7 @@ import { Body, Button, Card, Chip, ErrorText, Title } from '../../components/ui'
 import { openChat, type Chat } from '../../lib/chats';
 import { friendlyError } from '../../lib/errors';
 import type { Group } from '../../lib/groups';
-import { postKinds, prompts, signedPostUrls, type Post, type PostKind } from '../../lib/posts';
+import { postKinds, promptsFor, signedPostUrls, type Post, type PostKind } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { colors, fonts, spacing } from '../../theme';
@@ -79,7 +79,7 @@ export default function Home() {
         <Text style={styles.cardTitle}>Create a post</Text>
         <Body muted>Pick a prompt, or write whatever you like. Share it with all your connections or just one group.</Body>
         <View style={styles.chips}>
-          {prompts.map((prompt) => (
+          {promptsFor(profile!.under_18).map((prompt) => (
             <Chip key={prompt} label={prompt} onPress={() => router.push({ pathname: '/new-post', params: { prompt } })} />
           ))}
           <Chip label="Write freely" onPress={() => router.push('/new-post')} />

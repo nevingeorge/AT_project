@@ -27,8 +27,8 @@ export type Post = {
 };
 
 // The first four are from the spec; the rest are drafts for Nevin to
-// reword (see SPEC_UPDATES.md). Under-18 prompts may differ later.
-export const prompts = [
+// reword (see SPEC_UPDATES.md).
+const adultPrompts = [
   "What's on your mind?",
   "What's something interesting that happened today?",
   "What's something you're grateful about from the last week?",
@@ -40,6 +40,20 @@ export const prompts = [
   "Who's someone you're thankful for, and why?",
   'Share a photo from your week and the story behind it.',
 ];
+
+// The spec asks for different prompts in under-18 mode. Drafts for Nevin to
+// reword (see SPEC_UPDATES.md).
+const under18Prompts = [
+  "What's the best part of your week so far?",
+  "What's something you made or worked on lately?",
+  "What's a song, book or show you've been enjoying?",
+  "What's something new you learned recently?",
+  "What's something you're looking forward to?",
+];
+
+export function promptsFor(under18: boolean) {
+  return under18 ? under18Prompts : adultPrompts;
+}
 
 // What you can make, as offered on home and in the new post screen.
 export const postKinds = {

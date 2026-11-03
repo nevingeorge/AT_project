@@ -45,7 +45,10 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn && !profile}>
         <Stack.Screen name="create-profile" options={{ title: 'Your profile' }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !!profile}>
+      <Stack.Protected guard={signedIn && !!profile && !profile.age_known}>
+        <Stack.Screen name="age" options={{ title: 'Your age' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !!profile?.age_known}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
