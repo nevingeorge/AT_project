@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Post } from '../lib/posts';
-import { colors, radius } from '../theme';
+import { borderWidth, colors, fonts, radius } from '../theme';
 import { DrawingView } from './Drawing';
 import { Poll } from './Poll';
 import { VideoClip, VoiceMemo } from './PostMedia';
@@ -59,9 +59,9 @@ function Photo({ uri }: { uri: string }) {
 }
 
 const styles = StyleSheet.create({
-  prompt: { fontSize: 15, fontWeight: '700', fontStyle: 'italic', color: colors.accent },
+  prompt: { fontSize: 15, fontFamily: fonts.heavy, color: colors.link },
   photo: { gap: 4 },
-  link: { borderWidth: 2, borderColor: colors.border, borderRadius: radius / 2, padding: 12, gap: 2 },
-  url: { fontSize: 14, color: colors.accent, textDecorationLine: 'underline' },
-  image: { width: '100%', borderRadius: radius / 2, backgroundColor: colors.background },
+  link: { borderWidth, borderColor: colors.border, borderRadius: radius / 2, padding: 12, gap: 2 },
+  url: { fontSize: 14, fontFamily: fonts.regular, color: colors.link, textDecorationLine: 'underline' },
+  image: { width: '100%', borderRadius: radius / 2, borderWidth, borderColor: colors.border, backgroundColor: colors.background },
 });

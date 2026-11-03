@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { friendlyError } from '../lib/errors';
 import { supabase } from '../lib/supabase';
-import { colors, radius } from '../theme';
+import { borderWidth, colors, fonts, radius } from '../theme';
 import { Body, ErrorText } from './ui';
 
 type Results = { counts: number[] | null; my_choice: number | null };
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   option: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    borderWidth: 2,
+    borderWidth,
     borderColor: colors.border,
     borderRadius: radius / 2,
     paddingVertical: 10,
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.card,
   },
-  mine: { borderColor: colors.accent },
+  mine: { borderColor: colors.link },
   bar: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: colors.background },
-  label: { fontSize: 16, color: colors.ink },
+  label: { fontSize: 16, fontFamily: fonts.regular, color: colors.ink },
 });

@@ -10,7 +10,7 @@ import type { Group } from '../../lib/groups';
 import { postKinds, promptsFor, signedPostUrls, type Post, type PostKind } from '../../lib/posts';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
-import { colors, spacing } from '../../theme';
+import { colors, fonts, spacing } from '../../theme';
 
 // The one home screen: create a post, then chats with new messages, then the
 // posts you haven't seen yet, then everything else.
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing, gap: spacing },
   section: { gap: spacing },
-  cardTitle: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  cardTitle: { fontSize: 22, fontFamily: fonts.display, color: colors.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  done: { fontSize: 18, fontWeight: '700', color: colors.muted, textAlign: 'center', paddingVertical: spacing },
+  done: { fontSize: 20, fontFamily: fonts.display, color: colors.muted, textAlign: 'center', paddingVertical: spacing },
 });

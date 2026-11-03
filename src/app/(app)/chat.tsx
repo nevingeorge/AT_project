@@ -27,7 +27,7 @@ import {
 import { friendlyError } from '../../lib/errors';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
-import { colors, radius, spacing } from '../../theme';
+import { borderWidth, colors, fonts, radius, shadow, spacing } from '../../theme';
 
 // One chat, with a connection (?user=<id>) or a group (?group=<id>). Shows
 // the last month of messages, newest at the bottom, and new ones as they
@@ -301,31 +301,32 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   list: { padding: spacing, gap: 8 },
   top: { gap: 8 },
-  headerLink: { fontSize: 16, fontWeight: '700', color: colors.accent },
-  history: { paddingHorizontal: spacing, paddingVertical: 8, gap: 8, borderBottomWidth: 2, borderColor: colors.border },
-  historyText: { fontSize: 14, color: colors.muted },
-  historyLink: { fontWeight: '700', color: colors.accent },
+  headerLink: { fontSize: 16, fontFamily: fonts.heavy, color: colors.link },
+  history: { paddingHorizontal: spacing, paddingVertical: 8, gap: 8, borderBottomWidth: borderWidth, borderColor: colors.border },
+  historyText: { fontSize: 14, fontFamily: fonts.regular, color: colors.muted },
+  historyLink: { fontFamily: fonts.heavy, color: colors.link },
   historyOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  bubble: { maxWidth: '80%', borderWidth: 2, borderColor: colors.border, borderRadius: radius, padding: 10, gap: 2 },
+  bubble: { maxWidth: '80%', borderWidth, borderColor: colors.border, borderRadius: radius, padding: 10, gap: 2, ...shadow },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.accent },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.card },
   image: { width: 240, borderRadius: radius / 2, backgroundColor: colors.background },
   preview: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing },
   previewImage: { width: 64, height: 64, borderRadius: radius / 2 },
-  name: { fontSize: 13, fontWeight: '700', color: colors.muted },
-  body: { fontSize: 16, color: colors.ink, lineHeight: 22 },
-  when: { fontSize: 12, color: colors.muted },
+  name: { fontSize: 13, fontFamily: fonts.heavy, color: colors.muted },
+  body: { fontSize: 16, fontFamily: fonts.regular, color: colors.ink, lineHeight: 22 },
+  when: { fontSize: 12, fontFamily: fonts.regular, color: colors.muted },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: spacing, paddingTop: 8 },
   input: {
     flex: 1,
     maxHeight: 120,
     backgroundColor: colors.card,
     borderColor: colors.border,
-    borderWidth: 2,
+    borderWidth,
     borderRadius: radius,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 16,
+    fontFamily: fonts.regular,
     color: colors.ink,
   },
 });
