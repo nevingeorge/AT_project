@@ -6,22 +6,25 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 
 ## What works
 
-- Sign up and sign in with email and a one-time code (no passwords, no phone numbers yet).
+- Sign up with an email and password, confirmed with a one-time code sent by email. Sign in with your password, or with a code if you forget it, then change it on your profile (no phone numbers yet).
 - Create and edit a private profile: name, username, short bio.
 - Add people by their exact username, an invite link sent through the share sheet, or a QR code. Accept or decline requests, remove connections.
 - Connection caps: 250 for adults, 150 for verified under-18 users, enforced by the database.
-- The home screen: create a post (answer a prompt or write freely, optionally with a photo), see your connections' posts you haven't seen yet, then "Nothing else to see here!".
+- The home screen: create a post (answer a prompt or write freely), see your connections' posts you haven't seen yet, then "Nothing else to see here!". A post can be writing with up to 10 captioned photos, a short video, a voice memo, a drawing, a link or a poll.
 - See and delete your own posts from your profile.
 - Groups of up to 30 people who are all connected to each other. Everyone starts with "Close friends" and "Family". Any member can invite a connection, who joins once they say yes and every member approves. Post to one group instead of all your connections.
+- Chat: text and photo messages with any connection, and a group chat for each group. Home shows chats with new messages; chats show the last month, with older messages a tap away.
 
 ## Run it
 
 ### 1. Set up Supabase (once)
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run each file in `supabase/migrations/` in name order. When a new migration is added, run just that one. It also creates the private `post-images` storage bucket.
+2. In **SQL Editor**, run each file in `supabase/migrations/` in name order. When a new migration is added, run just that one. They also create the private storage buckets (`post-images`, `post-media`, `chat-images`).
 3. Set up custom SMTP in **Authentication > Emails > SMTP Settings**. Supabase won't let you edit email templates without it, and its built-in sender only allows a few emails an hour. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Until you verify a domain in Resend, use sender `onboarding@resend.dev`, which only delivers to your own Resend account email.
-4. In **Authentication > Email Templates**, edit both **Confirm signup** and **Magic Link** so the email shows the code, e.g. `Your code is {{ .Token }}`.
+4. In **Authentication > Email Templates**, edit both **Confirm signup** and **Magic Link** so the email shows the code, e.g. `Your code is {{ .Token }}`. Keep **Confirm email** on (in **Sign In / Providers > Email**) so new accounts get a code.
+5. In **Authentication > Sign In / Providers > Email**, set **Minimum password length** to 8 and **Password requirements** to lowercase, uppercase letters, digits and symbols (the app's hints assume both). Turn **Require current password when updating** off: someone who forgot their password signs in with a code and sets a new one without the old one. **Secure password change** can stay on; the app then asks people to sign in again with a code if their session is over a day old.
+6. Deploy the Edge Function that deletes the files of deleted posts and chat messages: install the [Supabase CLI](https://supabase.com/docs/guides/cli), run `supabase login`, then `supabase functions deploy clean-storage --no-verify-jwt --project-ref <your project ref>`. Then in **Integrations > Cron**, add a job that runs every 15 minutes (`*/15 * * * *`), type **Supabase Edge Function**, function `clean-storage`. Supabase doesn't let SQL delete files, so deleted posts and messages queue their files in `storage_cleanup` and this function deletes them. It only ever deletes files already queued, so it's safe for it to skip the sign-in check.
 
 ### 2. Run the app
 
@@ -34,7 +37,7 @@ npm install
 npx expo start
 ```
 
-After pulling changes, run `npm install`. If they add native packages (stage 2 added the photo picker), also rebuild with `npx expo run:ios` (or `--device` for your phone) before `expo start`.
+After pulling changes, run `npm install`. If they add native packages (stage 2 added the photo picker; video and voice memo posts added `expo-video` and `expo-audio`), also rebuild with `npx expo run:ios` (or `--device` for your phone) before `expo start`.
 
 Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platform installed). The App Store version of Expo Go lags behind the latest SDK, so it can't run this project.
 

@@ -2,6 +2,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Body, Button, Card, Chip, ErrorText, Field, Screen, Title } from '../../../components/ui';
+import { openChat } from '../../../lib/chats';
 import { friendlyError } from '../../../lib/errors';
 import type { Group } from '../../../lib/groups';
 import { useSession } from '../../../lib/session';
@@ -84,6 +85,7 @@ export default function GroupScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: group.name }} />
+      <Button title="Open group chat" onPress={() => openChat({ group_id: id, other_id: null, name: group.name })} />
       {isOwner ? (
         <Card>
           <Field label="Group name" value={name} onChangeText={setName} maxLength={50} />

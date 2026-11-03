@@ -17,10 +17,24 @@ const messages: Record<string, string> = {
   join_cap_reached: 'Joining would put someone over their connection limit.',
   already_in_group: "They're already in this group.",
   owner_cannot_leave: "You can't leave your own group, but you can delete it.",
+  not_allowed: 'Only the group owner can change that.',
+  invalid_history: 'Pick one of the options.',
+  poll_not_found: 'That poll is no longer there.',
+};
+
+// Supabase Auth error codes.
+const authMessages: Record<string, string> = {
+  invalid_credentials: "That email and password don't match. Forgot your password? Email yourself a code.",
+  otp_disabled: "There's no account with that email yet. New here? Create an account.",
+  email_not_confirmed: "You haven't confirmed your email yet. Email yourself a code to finish.",
+  weak_password: 'Use at least 8 characters, with lowercase and uppercase letters, a number and a symbol.',
+  same_password: "That's already your password.",
+  reauthentication_needed: 'Sign out, sign in again with a code, then set your password.',
 };
 
 export function friendlyError(error: { message?: string; code?: string } | null | undefined) {
   if (!error) return '';
   if (error.code === '23505') return 'That username is taken.';
+  if (error.code && authMessages[error.code]) return authMessages[error.code];
   return messages[error.message ?? ''] ?? error.message ?? 'Something went wrong. Please try again.';
 }
