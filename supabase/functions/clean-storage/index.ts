@@ -1,5 +1,5 @@
-// Deletes the files queued in public.storage_cleanup (photos of deleted
-// messages), through the Storage API. Run on a schedule; see README.
+// Deletes the files queued in public.storage_cleanup (files of deleted
+// posts and messages), through the Storage API. Run on a schedule; see README.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const secretKey =

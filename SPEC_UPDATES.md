@@ -96,3 +96,27 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 | Topic | Decision |
 | --- | --- |
 | Photos in chat | A message can have one photo, with or without text. Photos are shrunk to 1600 pixels wide, like post photos, and only people who can see the message can see the photo. Deleting the message deletes the photo. Voice memos and video in chat come later. |
+
+### More post types
+
+| Topic | Decision |
+| --- | --- |
+| Post types | You pick what you're sharing: Write (text, with photos if you like), Short video, Voice memo, Drawing, Link or Poll. Each post is one of these, with optional words (a poll needs its question). Any prompt works with any type except polls. Canvases, shared docs, calendars and reading lists come later. |
+| Photo series | Up to 10 photos in a post, each with an optional caption of up to 300 characters. They're shown one under another, like a blog post, not swiped through. A single photo is just a series of one. |
+| Short videos | Picked from your library, up to 60 seconds and 25 MB, as agreed on 2026-10-20. On iOS the picker lets you trim it and exports it at 720p. Android has no built-in compression, so a longer or bigger video is refused with a message. Videos only play when tapped, and don't loop. |
+| Voice memos | Recorded in the app, up to 5 minutes (it stops itself at 5). Recorded as mono 64 kbps audio, about 2.4 MB at the longest, so the cap is for cost, like videos. |
+| Drawings | Drawn with a finger on a square canvas, in 7 colors and two line widths, with undo and clear. Saved as the lines themselves, not a picture, so they're tiny. No photo editing or filters yet. |
+| Links | Any web address, shown as the site's name and the full address, opened in the browser when tapped. The app doesn't fetch previews, so it never visits the link for you. |
+| Polls | A question with 2 to 6 options. Everyone who can see the post can vote once and change their vote. The counts are shown to the author and to people who've voted, never who voted for what. Like any post, a poll leaves home once you've seen it; the author can see the results under Your posts. |
+| Deleting a post | Deletes its photos, video or voice memo too, including when a group or account is deleted. |
+
+### More prompts
+
+The spec's four prompts stay. These six are drafts written by Claude, including the spec's trip recap template, for Nevin to reword or replace (they're in `src/lib/posts.ts`):
+
+- Recap a recent trip: where did you go, and what was the best part?
+- What's something you made or worked on lately?
+- What's a song, book or show you've been enjoying?
+- What's something new you learned recently?
+- Who's someone you're thankful for, and why?
+- Share a photo from your week and the story behind it.

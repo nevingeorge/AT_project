@@ -68,8 +68,8 @@ async function post(as: string, body: string, group: number | null) {
 }
 
 async function unseen(as: string) {
-  const { rows } = await rpc<{ body: string; group_name: string | null }>(as, 'unseen_posts');
-  return rows.map((r) => `${r.body}${r.group_name ? ` (${r.group_name})` : ''}`);
+  const { rows } = await rpc<{ unseen_posts: { body: string; group_name: string | null } }>(as, 'unseen_posts');
+  return rows.map(({ unseen_posts: p }) => `${p.body}${p.group_name ? ` (${p.group_name})` : ''}`);
 }
 
 describe('groups', () => {
