@@ -1,17 +1,12 @@
 import { router, Stack } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 import { useSession } from '../../lib/session';
-import { colors } from '../../theme';
+import { borderWidth, colors, fonts, stackScreenOptions } from '../../theme';
 
 export default function AppLayout() {
   return (
     <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.ink,
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: colors.background },
-      }}>
+      screenOptions={stackScreenOptions}>
       <Stack.Screen name="index" options={{ title: 'Home', headerRight: () => <ProfileButton /> }} />
       <Stack.Screen name="new-post" options={{ title: 'New post', presentation: 'modal' }} />
       <Stack.Screen name="connections" options={{ title: 'Connections' }} />
@@ -41,13 +36,13 @@ function ProfileButton() {
         width: 36,
         height: 36,
         borderRadius: 18,
-        borderWidth: 2,
+        borderWidth,
         borderColor: colors.border,
         backgroundColor: colors.accent,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text style={{ color: colors.accentInk, fontWeight: '800', fontSize: 16 }}>
+      <Text style={{ color: colors.accentInk, fontFamily: fonts.heavy, fontSize: 16 }}>
         {profile?.display_name.charAt(0).toUpperCase()}
       </Text>
     </Pressable>

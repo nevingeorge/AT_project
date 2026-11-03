@@ -39,7 +39,7 @@ Built so far: stage 1 (email and password sign-up confirmed with an emailed code
 | `src/lib/markdown.ts` | The small Markdown subset (headings, bullets, `[links](https://...)`) the info pages are written in |
 | `src/content/` | Text of the info pages (About, Societal issues, Statistics), copied from the spec. Nevin's writing: edit only when he asks. |
 | `src/components/` | Shared UI (`ui.tsx`, including `Chip`), the profile form, `PostCard` and what it shows (`PostMedia.tsx` video and voice memo players, `Drawing.tsx`, `Poll.tsx`), `VoiceRecorder`, and `InfoText` (renders an info page) |
-| `src/theme.ts` | Colors, corner radius and spacing for the retro theme |
+| `src/theme.ts` | The retro theme: colors, fonts (Shrikhand for titles, Nunito for text, loaded with `useFonts` in the root layout), corner radius, border width, the hard offset `shadow` and the shared stack header options. Take styles from here or `components/ui.tsx` instead of writing colors or `fontWeight` in screens: custom fonts need `fontFamily: fonts.bold` etc., because `fontWeight` doesn't pick a weight of a loaded font on Android. |
 | `supabase/migrations/` | Database schema, row-level security and functions. Apply in name order. |
 | `supabase/functions/` | Edge Functions (Deno), deployed with the Supabase CLI. Excluded from the app's typecheck and lint. |
 | `tests/db/` | Database tests: run the migrations in PGlite (in-memory Postgres) on top of a stub of Supabase's `auth` and `storage` schemas and roles |

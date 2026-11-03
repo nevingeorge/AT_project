@@ -1,6 +1,6 @@
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { parseBlocks, type Span } from '../lib/markdown';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 
 // Renders an info page's text (see src/lib/markdown.ts). Links open in the browser.
 export function InfoText({ markdown }: { markdown: string }) {
@@ -35,8 +35,8 @@ function Spans({ spans }: { spans: Span[] }) {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 20, fontWeight: '800', color: colors.ink, marginTop: 8 },
-  body: { fontSize: 16, color: colors.ink, lineHeight: 24 },
-  link: { color: colors.accent, textDecorationLine: 'underline' },
+  heading: { fontSize: 22, fontFamily: fonts.display, color: colors.ink, marginTop: 8 },
+  body: { fontSize: 16, fontFamily: fonts.regular, color: colors.ink, lineHeight: 24 },
+  link: { fontFamily: fonts.bold, color: colors.link, textDecorationLine: 'underline' },
   bullet: { flexDirection: 'row', gap: 8 },
 });
