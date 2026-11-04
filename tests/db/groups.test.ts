@@ -73,12 +73,10 @@ async function unseen(as: string) {
 }
 
 describe('groups', () => {
-  it('everyone starts with Close friends and Family', async () => {
+  it('everyone starts with only Family', async () => {
     const { rows } = await rpc<{ name: string; member_count: number }>(ana, 'list_groups');
-    expect(rows).toMatchObject([
-      { name: 'Close friends', member_count: 1 },
-      { name: 'Family', member_count: 1 },
-    ]);
+    expect(rows).toMatchObject([{ name: 'Family', member_count: 1 }]);
+    expect(rows).toHaveLength(1);
   });
 
   it('joins once the invitee accepts and every member approves, connecting them with everyone', async () => {

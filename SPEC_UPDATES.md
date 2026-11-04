@@ -55,7 +55,7 @@ Decisions made after the spec PDF was written. Where an entry here conflicts wit
 
 | Topic | Decision |
 | --- | --- |
-| Default groups | Everyone starts with two empty groups, "Close friends" and "Family". They work like any other group: you can rename or delete them. |
+| Default groups | Everyone starts with one empty group, "Family" (changed 2026-11-03; "Close friends" is no longer a default, since two people's default groups with the same name looked like duplicates). It works like any other group: you can rename or delete it. |
 | Group size in v1 | v1 is for close connections, so most groups will likely be under 10 people (the cap is still 30). Larger groups of less personal connections belong in apps like WhatsApp. |
 | Who runs a group | The person who creates it owns it. Only the owner removes people, renames it, deletes it or changes who can invite. Anyone else can leave. Group chat comes in a later stage. |
 | Joining a group | Any member can invite one of their connections, which puts them in the group's queue. They join only once they say yes and every member of the group approves, since everyone in a group must be connected. Joining then connects them with any member they weren't connected to yet (within everyone's connection cap). One "no" from a member or from the invited person removes the invite. Pending invites count toward the 30. |

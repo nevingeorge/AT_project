@@ -12,7 +12,7 @@ The app is React Native with Expo (in `src/`), backed by Supabase (Postgres and 
 - Age check after sign-up: the phone's age range from Apple or Google, or a date of birth when the phone has none. Under-13s can't continue. Under-18 mode has a 150 connection cap (adults 250, enforced by the database) and its own prompts, and lifts at 18.
 - The home screen: create a post (answer a prompt or write freely), see your connections' posts you haven't seen yet, then "Nothing else to see here!". A post can be writing with up to 10 captioned photos, a short video, a voice memo, a drawing, a link or a poll.
 - See and delete your own posts from your profile.
-- Groups of up to 30 people who are all connected to each other. Everyone starts with "Close friends" and "Family". Any member can invite a connection, who joins once they say yes and every member approves. Post to one group instead of all your connections.
+- Groups of up to 30 people who are all connected to each other. Everyone starts with "Family". Any member can invite a connection, who joins once they say yes and every member approves. Post to one group instead of all your connections.
 - Chat: text and photo messages with any connection, and a group chat for each group. Home shows chats with new messages; chats show the last month, with older messages a tap away.
 
 ## Run it
