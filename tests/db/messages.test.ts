@@ -125,7 +125,7 @@ describe('unread', () => {
     await send(ana, { group: trip }, 'group one');
     await send(ben, { group: trip }, 'mine');
 
-    expect(await chats(ben)).toMatchObject({ ana: 2, Trip: 1, 'Close friends': 0 });
+    expect(await chats(ben)).toMatchObject({ ana: 2, Trip: 1, Family: 0 });
     expect(await chats(ana)).toMatchObject({ ben: 0, Trip: 1 });
 
     await rpc(ben, 'mark_chat_read', [ana, null, two]);
@@ -144,7 +144,7 @@ describe('unread', () => {
     await send(cat, { user: ana }, 'first');
     await send(ben, { user: ana }, 'second');
     const { rows } = await rpc<{ name: string }>(ana, 'list_chats');
-    expect(rows.map((r) => r.name)).toEqual(['ben', 'cat', 'Close friends', 'Family']);
+    expect(rows.map((r) => r.name)).toEqual(['ben', 'cat', 'Family']);
   });
 });
 
