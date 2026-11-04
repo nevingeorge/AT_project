@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { DrawingPad } from '../../components/Drawing';
@@ -141,6 +141,8 @@ export default function NewPost() {
 
   return (
     <Screen scrollEnabled={!drawingNow}>
+      {/* Swiping back from the screen edge would also take the touch from a stroke. */}
+      <Stack.Screen options={{ gestureEnabled: kind !== 'drawing' }} />
       <Body muted>What are you sharing?</Body>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {(Object.keys(postKinds) as PostKind[]).map((k) => (
