@@ -8,7 +8,8 @@ export default function AppLayout() {
     <Stack
       screenOptions={stackScreenOptions}>
       <Stack.Screen name="index" options={{ title: 'Home', headerRight: () => <ProfileButton /> }} />
-      <Stack.Screen name="new-post" options={{ title: 'New post', presentation: 'modal' }} />
+      {/* Not a modal: on iOS a modal sheet's swipe-down-to-close takes over the touch and cuts drawing strokes short. */}
+      <Stack.Screen name="new-post" options={{ title: 'New post' }} />
       <Stack.Screen name="connections" options={{ title: 'Connections' }} />
       <Stack.Screen name="groups" options={{ title: 'Groups' }} />
       <Stack.Screen name="group/[id]" options={{ title: 'Group' }} />
