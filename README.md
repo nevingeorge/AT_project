@@ -46,7 +46,7 @@ Press **i** to open it in the iPhone simulator (needs Xcode with the iOS platfor
 1. `brew install cocoapods`, and add your Apple ID in **Xcode > Settings > Accounts**.
 2. Plug the iPhone into the Mac and tap **Trust**. On the phone, turn on **Settings > Privacy & Security > Developer Mode** (it restarts).
 3. Run `npx expo run:ios --device` and pick your iPhone. If it complains about signing, open `ios/*.xcworkspace` in Xcode, select the app target, and under **Signing & Capabilities** pick your Personal Team, then run the command again.
-4. On the phone, trust yourself as a developer in **Settings > General > VPN & Device Management**.
+4. On the phone, trust yourself as a developer in **Settings > General > VPN & Device Management**. If the app is killed as soon as it opens (SIGKILL), this step or signing is usually the cause.
 
 The phone needs to be on the same Wi-Fi as the Mac while `expo start` runs. Apps signed with a free Apple ID stop opening after 7 days; run step 3 again to refresh. After pulling changes that add native modules or permissions, run `npx expo prebuild -p ios` first, because `expo run:ios` won't update an existing `ios/` folder. Prebuild can recreate the folder, so you may have to pick your Personal Team again. Friends will need TestFlight, which needs the paid Apple Developer Program.
 

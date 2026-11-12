@@ -72,5 +72,17 @@ Don't edit these clones, and don't search the whole folder without excluding `Si
 
 - Think before coding: state assumptions, surface tradeoffs, and ask when something is unclear.
 - Keep it simple: the minimum code that solves the problem, nothing speculative.
+- Push back when a request seems wrong or conflicts with the spec.
 - Write tests for significant changes, only for parts that could reasonably break.
 - After each set of changes, add a row to `CHANGES.md` with the date and time (Pacific), a short summary, and optionally why.
+- Keep this file current. Anything Nevin decides that differs from the spec goes in `SPEC_UPDATES.md`.
+- Make clean commits that are easy to revert, once tested.
+- Web-search anything that may be out of date (package versions, platform rules) instead of relying on memory.
+- A migration merged to `main` isn't live until Nevin runs it in Supabase's SQL Editor. Say so whenever a change adds one.
+- Anything that needs the paid Apple Developer Program waits until Nevin enrolls. Free Apple ID signing breaks on entitlements like `aps-environment`, so PR #9 (push notifications, branch `claude/project-thread-wm2ssp`) stays unmerged until then. After enrolling, build with `IOS_AGE_RANGE=1` and test the iOS age check on a real iPhone.
+
+## Local setup
+
+- The clone lives at `~/Developer/AT_project`. Don't put it under `~/Desktop` or `~/Documents`: iCloud sync broke `node_modules` there.
+- Node and CocoaPods come from Homebrew (`/opt/homebrew/bin`). Shells that don't load the profile need that on `PATH`.
+- Auth email goes through Resend SMTP, sender `noreply@mail.atprojectdev.com` (domain `atprojectdev.com`, DNS on Cloudflare).
